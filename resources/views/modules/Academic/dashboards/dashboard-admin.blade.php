@@ -9,7 +9,7 @@
             <h2 class="font-headline-xl text-headline-xl font-bold text-primary dark:text-primary-fixed-dim">Ringkasan Sistem</h2>
         </div>
 
-        {{-- Stats Grid (Bento Style Layout) --}}
+        {{-- Ringkasan Statistik --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-grid-gap-mobile md:gap-grid-gap-desktop mb-8">
             {{-- Stat Card 1: Total Mahasiswa --}}
             <div class="bg-white p-card-padding rounded-xl border border-slate-200 shadow-soft relative overflow-hidden group hover:border-primary-container transition-colors">

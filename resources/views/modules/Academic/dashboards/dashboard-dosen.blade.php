@@ -23,7 +23,7 @@
                 </a>
             </div>
 
-            <!-- Bento Grid Layout -->
+            <!-- Tata Letak Dashboard -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
                 <!-- Quick Stats Cards (Spanning 8 columns total) -->

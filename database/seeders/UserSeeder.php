@@ -13,6 +13,62 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // ============================================================
+        // AKUN DEMO — mudah diketik untuk login cepat
+        // Email pendek, password: "password"
+        // ============================================================
+
+        // Demo Admin
+        User::create([
+            'name' => 'Demo Admin',
+            'email' => 'admin@admin.com',
+            'password' => Hash::make('password'),
+            'role' => 'admin',
+        ]);
+
+        // Demo Dosen
+        $demoDosen = User::create([
+            'name' => 'Demo Dosen',
+            'email' => 'dosen@dosen.com',
+            'password' => Hash::make('password'),
+            'role' => 'dosen',
+        ]);
+
+        Dosen::create([
+            'user_id' => $demoDosen->id,
+            'nidn' => '0000000000',
+            'nama' => 'Demo Dosen',
+            'jenis_kelamin' => 'L',
+            'no_hp' => '080000000000',
+            'alamat' => 'Tuban, Jawa Timur',
+        ]);
+
+        // Demo Mahasiswa
+        $demoMhs = User::create([
+            'name' => 'Demo Mahasiswa',
+            'email' => 'mhs@mhs.com',
+            'password' => Hash::make('password'),
+            'role' => 'mahasiswa',
+        ]);
+
+        $kelasDemo = Kelas::first();
+
+        Mahasiswa::create([
+            'user_id' => $demoMhs->id,
+            'kelas_id' => $kelasDemo?->id,
+            'nim' => '0000000000',
+            'nama' => 'Demo Mahasiswa',
+            'jenis_kelamin' => 'L',
+            'tanggal_lahir' => '2004-01-01',
+            'no_hp' => '080000000001',
+            'alamat' => 'Tuban, Jawa Timur',
+            'angkatan' => 2024,
+        ]);
+
+        // ============================================================
+        // DATA SEEDER UTAMA
+        // ============================================================
+
         // === ADMIN ===
         User::create([
             'name' => 'Administrator UNIROW',
@@ -60,8 +116,8 @@ class UserSeeder extends Seeder
         }
 
         // === MAHASISWA ===
-        $kelasA = Kelas::where('nama_kelas', 'TI24A')->first();
-        $kelasB = Kelas::where('nama_kelas', 'TI24B')->first();
+        $kelasA = Kelas::where('nama_kelas', 'TIF24A')->first();
+        $kelasB = Kelas::where('nama_kelas', 'TIF24B')->first();
 
         $mahasiswaKelasA = [
             ['nama' => 'Budi Santoso', 'jk' => 'L'],

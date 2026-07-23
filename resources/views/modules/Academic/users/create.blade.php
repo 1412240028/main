@@ -1,38 +1,57 @@
 <x-app-layout>
-    <div class="p-4 md:p-8">
-        <h2 class="font-bold text-2xl mb-4">Tambah User</h2>
-        <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
-            <form action="{{ route('admin.users.store') }}" method="POST">
-                @csrf
-                <div class="mb-4">
-                    <label class="block font-bold mb-1">Nama</label>
-                    <input type="text" name="name" class="w-full border rounded p-2" required>
-                    @error('name')<span class="text-red-500 text-sm">{{ $message }}</span>@enderror
+    <div class="p-4 md:p-8 overflow-y-auto pb-24 md:pb-8">
+        <div class="max-w-2xl mx-auto">
+            {{-- Header --}}
+            <div class="flex items-center gap-3 mb-6">
+                <a href="{{ route('admin.users.index') }}" class="p-2 text-slate-400 hover:text-primary hover:bg-slate-100 rounded-xl transition-colors">
+                    <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+                </a>
+                <div>
+                    <h2 class="font-headline-xl text-headline-xl font-bold text-on-surface">Tambah User Baru</h2>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">Buat akun pengguna baru dengan peranan spesifik.</p>
                 </div>
-                <div class="mb-4">
-                    <label class="block font-bold mb-1">Email</label>
-                    <input type="email" name="email" class="w-full border rounded p-2" required>
-                    @error('email')<span class="text-red-500 text-sm">{{ $message }}</span>@enderror
-                </div>
-                <div class="mb-4">
-                    <label class="block font-bold mb-1">Password</label>
-                    <input type="password" name="password" class="w-full border rounded p-2" required minlength="8">
-                    @error('password')<span class="text-red-500 text-sm">{{ $message }}</span>@enderror
-                </div>
-                <div class="mb-6">
-                    <label class="block font-bold mb-1">Role</label>
-                    <select name="role" class="w-full border rounded p-2" required>
-                        <option value="admin">Admin</option>
-                        <option value="dosen">Dosen</option>
-                        <option value="mahasiswa">Mahasiswa</option>
-                    </select>
-                    @error('role')<span class="text-red-500 text-sm">{{ $message }}</span>@enderror
-                </div>
-                <div class="flex gap-2">
-                    <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Simpan</button>
-                    <a href="{{ route('admin.users.index') }}" class="bg-slate-200 px-4 py-2 rounded">Batal</a>
-                </div>
-            </form>
+            </div>
+
+            {{-- Form Card --}}
+            <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-soft">
+                <form action="{{ route('admin.users.store') }}" method="POST" class="space-y-6">
+                    @csrf
+                    <div>
+                        <label for="name" class="block font-label-medium text-sm text-on-surface mb-2">Nama Lengkap</label>
+                        <input type="text" id="name" name="name" value="{{ old('name') }}" class="w-full px-4 py-3 border border-outline-variant rounded-xl text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white transition-all" placeholder="Masukkan nama lengkap..." required />
+                        <x-input-error :messages="$errors->get('name')" class="mt-1.5 text-xs text-error font-medium" />
+                    </div>
+
+                    <div>
+                        <label for="email" class="block font-label-medium text-sm text-on-surface mb-2">Alamat Email</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="w-full px-4 py-3 border border-outline-variant rounded-xl text-body-sm font-numeric-token focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white transition-all" placeholder="email@unirow.ac.id" required />
+                        <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs text-error font-medium" />
+                    </div>
+
+                    <div>
+                        <label for="password" class="block font-label-medium text-sm text-on-surface mb-2">Kata Sandi (Password)</label>
+                        <input type="password" id="password" name="password" class="w-full px-4 py-3 border border-outline-variant rounded-xl text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white transition-all" placeholder="Minimal 8 karakter" required minlength="8" />
+                        <x-input-error :messages="$errors->get('password')" class="mt-1.5 text-xs text-error font-medium" />
+                    </div>
+
+                    <div>
+                        <label for="role" class="block font-label-medium text-sm text-on-surface mb-2">Peran Pengguna (Role)</label>
+                        <select id="role" name="role" class="w-full px-4 py-3 border border-outline-variant rounded-xl text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white transition-all" required>
+                            <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
+                            <option value="dosen" {{ old('role') == 'dosen' ? 'selected' : '' }}>Dosen</option>
+                            <option value="mahasiswa" {{ old('role') == 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
+                        </select>
+                        <x-input-error :messages="$errors->get('role')" class="mt-1.5 text-xs text-error font-medium" />
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <a href="{{ route('admin.users.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-label-medium text-sm hover:bg-slate-50 transition-colors">Batal</a>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white font-label-medium text-sm flex items-center gap-2 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[18px]">check</span> Simpan User
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </x-app-layout>

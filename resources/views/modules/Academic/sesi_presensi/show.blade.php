@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="p-4 md:p-8 overflow-y-auto pb-24 md:pb-8">
+    <div x-data="{ projectorOpen: false }" class="p-4 md:p-8 overflow-y-auto pb-24 md:pb-8">
         
         <!-- Page Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -153,6 +153,10 @@
                             <span class="material-symbols-outlined text-[18px]">autorenew</span>
                             Rotasi Token Sekarang
                         </button>
+                        <button type="button" @click="projectorOpen = true" class="bg-slate-900 hover:bg-slate-800 text-white font-label-medium text-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">fullscreen</span>
+                            Mode Proyektor
+                        </button>
                     </div>
                 </div>
 
@@ -277,6 +281,57 @@
             </div>
         </div>
 
+        {{-- Fullscreen Projector Modal --}}
+        <div x-show="projectorOpen" x-transition.opacity class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-between p-8 text-white select-none" style="display: none;">
+            {{-- Projector Header --}}
+            <div class="w-full flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined text-3xl">school</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-wide">{{ $sesiPresensi->jadwal->mataKuliah->nama }}</h2>
+                        <p class="text-slate-400 text-sm">Kelas {{ $sesiPresensi->jadwal->kelas->nama_kelas }} • Pertemuan {{ $sesiPresensi->pertemuan_ke }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-full border border-emerald-500/30 text-sm font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        LIVE PROJECTOR MODE
+                    </span>
+                    <button type="button" @click="projectorOpen = false" class="p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition-colors">
+                        <span class="material-symbols-outlined text-2xl">close</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Main QR Display Center --}}
+            <div class="flex flex-col items-center justify-center my-auto text-center gap-6">
+                <p class="text-slate-400 text-lg uppercase tracking-widest font-semibold">Pindai QR Code di bawah dengan Kamera HP</p>
+
+                <div id="projector-qr-container" class="bg-white p-6 rounded-3xl shadow-2xl border-4 border-primary scale-125 transform transition-transform">
+                    {!! $qrCode !!}
+                </div>
+
+                <div class="mt-4 bg-slate-900 border border-slate-800 px-8 py-4 rounded-2xl flex flex-col items-center shadow-lg">
+                    <span class="text-xs uppercase tracking-widest text-slate-500 font-semibold mb-1">Token Presensi Manual</span>
+                    <span id="projector-token-display" class="font-numeric-token text-4xl font-bold tracking-[0.25em] text-primary-container text-teal-400">{{ $sesiPresensi->token }}</span>
+                </div>
+            </div>
+
+            {{-- Footer Info Bar --}}
+            <div class="w-full flex items-center justify-between border-t border-slate-800 pt-4 text-slate-400 text-sm">
+                <div class="flex items-center gap-6">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-400">check_circle</span> Hadir: <strong id="proj-hadir" class="text-white">{{ $statusCounts['HADIR'] ?? 0 }}</strong></span>
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-amber-400">schedule</span> Terlambat: <strong class="text-white">{{ $statusCounts['TERLAMBAT'] ?? 0 }}</strong></span>
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-slate-400">group</span> Belum Presensi: <strong class="text-white">{{ $belumPresensi->count() }}</strong></span>
+                </div>
+                <div>
+                    Tekan <kbd class="px-2 py-1 bg-slate-800 rounded text-xs text-slate-300">ESC</kbd> atau klik tombol silang untuk keluar.
+                </div>
+            </div>
+        </div>
+
     </div>
 
     @if ($sesiPresensi->status === 'OPEN')
@@ -284,7 +339,9 @@
             document.addEventListener('DOMContentLoaded', function () {
                 const sesiId = {{ $sesiPresensi->id }};
                 const tokenDisplay = document.getElementById('token-display');
+                const projTokenDisplay = document.getElementById('projector-token-display');
                 const qrContainer = document.getElementById('qr-code-container');
+                const projQrContainer = document.getElementById('projector-qr-container');
                 const btnRotate = document.getElementById('btn-rotate-token');
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
@@ -293,11 +350,13 @@
                         const response = await fetch(`/dosen/sesi_presensi/${sesiId}/qr`);
                         if (!response.ok) return;
                         const data = await response.json();
-                        if (data.token && tokenDisplay) {
-                            tokenDisplay.textContent = data.token;
+                        if (data.token) {
+                            if (tokenDisplay) tokenDisplay.textContent = data.token;
+                            if (projTokenDisplay) projTokenDisplay.textContent = data.token;
                         }
-                        if (data.qrCode && qrContainer) {
-                            qrContainer.innerHTML = data.qrCode;
+                        if (data.qrCode) {
+                            if (qrContainer) qrContainer.innerHTML = data.qrCode;
+                            if (projQrContainer) projQrContainer.innerHTML = data.qrCode;
                         }
                     } catch (e) {
                         console.error('Failed to fetch QR:', e);
@@ -320,7 +379,9 @@
                             const data = await response.json();
                             if (data.success) {
                                 if (tokenDisplay) tokenDisplay.textContent = data.token;
+                                if (projTokenDisplay) projTokenDisplay.textContent = data.token;
                                 if (qrContainer) qrContainer.innerHTML = data.qrCode;
+                                if (projQrContainer) projQrContainer.innerHTML = data.qrCode;
                             }
                         } catch (e) {
                             console.error('Failed to rotate token:', e);
