@@ -2,371 +2,283 @@
 
 > **Project Name:** SIABSEN (Sistem Informasi Presensi Mahasiswa)
 >
-> **Version:** 1.0
+> **Version:** 2.0 (Updated with Prodi, Izin, Komplain, Pengumuman, Kalender, Activity Logs)
 >
-> **Status:** Final Draft
+> **Status:** Active Production Model
 >
-> **Last Updated:** 1 Juli 2026
+> **Last Updated:** 23 Juli 2026
 
 ---
 
 # 1. Overview
 
-Dokumen Entity Relationship Diagram (ERD) mendefinisikan struktur basis data SIABSEN beserta hubungan antar entitas yang digunakan dalam sistem.
+Dokumen Entity Relationship Diagram (ERD) ini mendefinisikan struktur basis data SIABSEN beserta seluruh hubungan antar entitas yang aktif digunakan dalam sistem aplikasi web SIABSEN Universitas PGRI Ronggolawe (UNIROW) Tuban.
 
-ERD menjadi dasar dalam proses:
-
-- Perancangan database
-- Pembuatan Laravel Migration
-- Pembuatan Eloquent Model
-- Implementasi Relationship
-- Penyusunan Query
-- Pengembangan fitur aplikasi
+ERD ini menjadi dasar utama dalam:
+- Arsitektur Database MySQL
+- Laravel Database Migrations & Seeders
+- Eloquent ORM Models & Relationships
+- Query Performance & Optimization
 
 ---
 
-# 2. Scope
+# 2. Scope & Entitas Sistem
 
-ERD SIABSEN dirancang untuk mendukung proses bisnis presensi mahasiswa di lingkungan Universitas PGRI Ronggolawe.
+Basis data SIABSEN mencakup 14 entitas utama:
 
-Versi 1.0 mencakup:
-
-- Autentikasi pengguna
-- Pengelolaan data master
-- Pengelolaan jadwal kuliah
-- Pembukaan sesi presensi
-- Presensi menggunakan QR Code
-- Presensi manual oleh dosen
-- Rekap data presensi
-
-Versi ini tidak mencakup:
-
-- Sistem KRS
-- Program Studi
-- Fakultas
-- Nilai
-- Materi Perkuliahan
-- Jadwal Ujian
+1. **USERS**: Autentikasi dan identitas pengguna (Admin, Dosen, Mahasiswa).
+2. **PRODI**: Master Program Studi (Kode, Nama, Jenjang).
+3. **KELAS**: Kelompok kelas perkuliahan (Terikat ke Prodi).
+4. **MAHASISWA**: Data profil & identitas mahasiswa.
+5. **DOSEN**: Data profil & identitas dosen pengajar.
+6. **MATA_KULIAH**: Master kurikulum mata kuliah & SKS.
+7. **JADWAL**: Alokasi jadwal perkuliahan (Dosen, Kelas, MK, Hari, Jam, Ruangan).
+8. **SESI_PRESENSI**: Sesi perkuliahan dengan Token QR dinamis & timer.
+9. **PRESENSI**: Catatan kehadiran mahasiswa (Hadir, Terlambat, Izin, Sakit, Alpha).
+10. **PENGAJUAN_IZIN**: Permohonan perizinan/sakit mahasiswa beserta bukti berkas.
+11. **KOMPLAIN_PRESENSI**: Layanan tiket aduan & penyelesaian komplain presensi.
+12. **PENGUMUMAN**: Informasi & pengumuman resmi kampus.
+13. **KALENDER_AKADEMIK**: Agenda & jadwal kegiatan akademik.
+14. **ACTIVITY_LOGS**: Catatan jejak aktivitas pengguna sistem.
 
 ---
 
-# 3. Entities
+# 3. Entity Relationship Diagram (Mermaid)
 
-## 3.1 Users
+```mermaid
+erDiagram
 
-Digunakan sebagai autentikasi seluruh pengguna sistem.
+    USERS {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR email
+        TIMESTAMP email_verified_at
+        VARCHAR password
+        ENUM role
+        VARCHAR avatar
+        VARCHAR remember_token
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
-Role yang tersedia:
+    PRODI {
+        BIGINT id PK
+        VARCHAR kode_prodi UK
+        VARCHAR nama_prodi
+        VARCHAR jenjang
+        BOOLEAN status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        TIMESTAMP deleted_at
+    }
 
-- Administrator
-- Dosen
-- Mahasiswa
+    KELAS {
+        BIGINT id PK
+        BIGINT prodi_id FK
+        VARCHAR nama_kelas
+        YEAR angkatan
+        INTEGER kapasitas
+        BOOLEAN status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        TIMESTAMP deleted_at
+    }
 
----
+    MAHASISWA {
+        BIGINT id PK
+        BIGINT user_id FK
+        BIGINT kelas_id FK
+        VARCHAR nim
+        VARCHAR nama
+        VARCHAR jenis_kelamin
+        DATE tanggal_lahir
+        VARCHAR no_hp
+        TEXT alamat
+        YEAR angkatan
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        TIMESTAMP deleted_at
+    }
 
-## 3.2 Mahasiswa
+    DOSEN {
+        BIGINT id PK
+        BIGINT user_id FK
+        VARCHAR nidn
+        VARCHAR nama
+        VARCHAR jenis_kelamin
+        VARCHAR no_hp
+        TEXT alamat
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        TIMESTAMP deleted_at
+    }
 
-Menyimpan identitas mahasiswa yang melakukan presensi.
+    MATA_KULIAH {
+        BIGINT id PK
+        VARCHAR kode
+        VARCHAR nama
+        INTEGER sks
+        BOOLEAN status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        TIMESTAMP deleted_at
+    }
 
----
+    JADWAL {
+        BIGINT id PK
+        BIGINT dosen_id FK
+        BIGINT kelas_id FK
+        BIGINT mata_kuliah_id FK
+        ENUM semester
+        VARCHAR tahun_ajaran
+        ENUM hari
+        TIME jam_mulai
+        TIME jam_selesai
+        VARCHAR ruangan
+        BOOLEAN status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        TIMESTAMP deleted_at
+    }
 
-## 3.3 Dosen
+    SESI_PRESENSI {
+        BIGINT id PK
+        BIGINT jadwal_id FK
+        INTEGER pertemuan_ke
+        DATE tanggal
+        VARCHAR token
+        DATETIME opened_at
+        DATETIME expired_at
+        DATETIME closed_at
+        ENUM status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
-Menyimpan identitas dosen yang mengajar mata kuliah.
+    PRESENSI {
+        BIGINT id PK
+        BIGINT sesi_presensi_id FK
+        BIGINT mahasiswa_id FK
+        ENUM status
+        ENUM metode
+        DATETIME waktu_presensi
+        TEXT catatan
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
----
+    PENGAJUAN_IZIN {
+        BIGINT id PK
+        BIGINT user_id FK
+        ENUM jenis
+        DATE tanggal_mulai
+        DATE tanggal_selesai
+        TEXT alasan
+        VARCHAR file_bukti
+        ENUM status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
-## 3.4 Mata Kuliah
+    KOMPLAIN_PRESENSI {
+        BIGINT id PK
+        BIGINT presensi_id FK
+        BIGINT user_id FK
+        VARCHAR subjek
+        TEXT pesan
+        ENUM status
+        TEXT balasan
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
-Menyimpan informasi mata kuliah yang tersedia.
+    PENGUMUMAN {
+        BIGINT id PK
+        VARCHAR judul
+        TEXT konten
+        BOOLEAN is_active
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
----
+    KALENDER_AKADEMIK {
+        BIGINT id PK
+        VARCHAR judul
+        DATE tanggal_mulai
+        DATE tanggal_selesai
+        ENUM kategori
+        TEXT keterangan
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
-## 3.5 Kelas
+    ACTIVITY_LOGS {
+        BIGINT id PK
+        BIGINT user_id FK
+        VARCHAR action
+        TEXT description
+        VARCHAR ip_address
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 
-Menyimpan data kelas mahasiswa.
+    PRODI ||--o{ KELAS : memuat
+    USERS ||--|| MAHASISWA : memiliki
+    USERS ||--|| DOSEN : memiliki
+    KELAS ||--o{ MAHASISWA : berisi
 
-Contoh:
+    DOSEN ||--o{ JADWAL : mengajar
+    KELAS ||--o{ JADWAL : memiliki
+    MATA_KULIAH ||--o{ JADWAL : dijadwalkan
 
-- TI-2A
-- TI-2B
-- TI-3A
+    JADWAL ||--o{ SESI_PRESENSI : memiliki
+    SESI_PRESENSI ||--o{ PRESENSI : mencatat
+    MAHASISWA ||--o{ PRESENSI : melakukan
 
----
-
-## 3.6 Jadwal
-
-Menghubungkan:
-
-- Mata Kuliah
-- Dosen
-- Kelas
-
-Serta menyimpan informasi:
-
-- Hari
-- Jam
-- Semester
-- Tahun Ajaran
-- Ruangan
-
----
-
-## 3.7 Sesi Presensi
-
-Merepresentasikan setiap kegiatan presensi pada suatu jadwal.
-
-Setiap sesi memiliki:
-
-- Nomor pertemuan
-- Token QR
-- Tanggal
-- Status sesi
-
----
-
-## 3.8 Presensi
-
-Menyimpan data kehadiran mahasiswa pada setiap sesi presensi.
-
----
-
-# 4. Entity Relationship Diagram
-
-```text
-                     USERS
-                       │
-          ┌────────────┴────────────┐
-          │                         │
-          ▼                         ▼
-     MAHASISWA                  DOSEN
-          │                         │
-          │                         │
-          ▼                         ▼
-        KELAS -----------------> JADWAL <---------------- MATA_KULIAH
-                                    │
-                                    ▼
-                            SESI_PRESENSI
-                                    │
-                                    ▼
-                               PRESENSI
-                                    ▲
-                                    │
-                               MAHASISWA
+    USERS ||--o{ PENGAJUAN_IZIN : mengajukan
+    USERS ||--o{ KOMPLAIN_PRESENSI : melaporkan
+    PRESENSI ||--o{ KOMPLAIN_PRESENSI : dirujuk
+    USERS ||--o{ ACTIVITY_LOGS : mencatat
 ```
 
 ---
 
-# 5. Cardinality
+# 4. Kardinalitas & Deskripsi Relasi
 
-| Parent | Child | Cardinality |
-|---------|-------|-------------|
-| Users | Mahasiswa | 1 : 1 |
-| Users | Dosen | 1 : 1 |
-| Kelas | Mahasiswa | 1 : N |
-| Dosen | Jadwal | 1 : N |
-| Mata Kuliah | Jadwal | 1 : N |
-| Kelas | Jadwal | 1 : N |
-| Jadwal | Sesi Presensi | 1 : N |
-| Sesi Presensi | Presensi | 1 : N |
-| Mahasiswa | Presensi | 1 : N |
-
----
-
-# 6. Relationship Description
-
-## Users → Mahasiswa
-
-Satu akun pengguna hanya dimiliki oleh satu mahasiswa.
-
-Relationship:
-
-One to One
+| Parent Entity | Child Entity | Cardinality | Deskripsi Relasi |
+| :--- | :--- | :---: | :--- |
+| **Users** | **Mahasiswa** | 1 : 1 | Satu user memegang satu profil mahasiswa |
+| **Users** | **Dosen** | 1 : 1 | Satu user memegang satu profil dosen |
+| **Prodi** | **Kelas** | 1 : N | Satu Prodi menampung banyak kelas |
+| **Kelas** | **Mahasiswa** | 1 : N | Satu kelas berisi banyak mahasiswa |
+| **Dosen** | **Jadwal** | 1 : N | Satu dosen mengajar banyak jadwal |
+| **Mata Kuliah** | **Jadwal** | 1 : N | Satu mata kuliah dijadwalkan di banyak kelas |
+| **Kelas** | **Jadwal** | 1 : N | Satu kelas memiliki banyak jadwal kuliah |
+| **Jadwal** | **Sesi Presensi** | 1 : N | Satu jadwal menghasilkan banyak sesi pertemuan |
+| **Sesi Presensi** | **Presensi** | 1 : N | Satu sesi presensi mencatat kehadiran banyak mahasiswa |
+| **Mahasiswa** | **Presensi** | 1 : N | Satu mahasiswa memiliki banyak riwayat presensi |
+| **Users** | **Pengajuan Izin**| 1 : N | User mengajukan banyak surat perizinan |
+| **Users** | **Komplain Presensi**| 1 : N | User melaporkan tiket aduan presensi |
+| **Presensi** | **Komplain Presensi**| 1 : N | Tiket komplain merujuk ke data presensi terkait |
+| **Users** | **Activity Logs**| 1 : N | Sistem mencatat log aktivitas setiap user |
 
 ---
 
-## Users → Dosen
-
-Satu akun pengguna hanya dimiliki oleh satu dosen.
-
-Relationship:
-
-One to One
-
----
-
-## Kelas → Mahasiswa
-
-Satu kelas dapat memiliki banyak mahasiswa.
-
-Relationship:
-
-One to Many
-
----
-
-## Dosen → Jadwal
-
-Satu dosen dapat mengajar lebih dari satu jadwal.
-
-Relationship:
-
-One to Many
-
----
-
-## Mata Kuliah → Jadwal
-
-Satu mata kuliah dapat diajarkan pada banyak jadwal.
-
-Relationship:
-
-One to Many
-
----
-
-## Kelas → Jadwal
-
-Satu kelas memiliki banyak jadwal perkuliahan.
-
-Relationship:
-
-One to Many
-
----
-
-## Jadwal → Sesi Presensi
-
-Setiap jadwal dapat memiliki banyak sesi presensi.
-
-Contoh:
-
-- Pertemuan 1
-- Pertemuan 2
-- Pertemuan 3
-
-Relationship:
-
-One to Many
-
----
-
-## Sesi Presensi → Presensi
-
-Satu sesi presensi menghasilkan banyak data presensi mahasiswa.
-
-Relationship:
-
-One to Many
-
----
-
-## Mahasiswa → Presensi
-
-Seorang mahasiswa dapat memiliki banyak riwayat presensi.
-
-Relationship:
-
-One to Many
-
----
-
-# 7. Database Normalization
-
-Struktur basis data dirancang mengikuti prinsip normalisasi hingga Third Normal Form (3NF).
-
-Tujuan normalisasi:
-
-- Mengurangi redundansi data.
-- Menjaga konsistensi data.
-- Menghindari anomali Insert.
-- Menghindari anomali Update.
-- Menghindari anomali Delete.
-- Mempermudah pemeliharaan database.
-
----
-
-# 8. Primary Keys
-
-| Entity | Primary Key | Type |
-|----------|-------------|------|
-| users | id | BIGINT |
-| mahasiswa | id | BIGINT |
-| dosen | id | BIGINT |
-| kelas | id | BIGINT |
-| mata_kuliah | id | BIGINT |
-| jadwal | id | BIGINT |
-| sesi_presensi | id | BIGINT |
-| presensi | id | BIGINT |
-
----
-
-# 9. Foreign Keys
-
-| Table | Foreign Key | References |
-|---------|------------|------------|
-| mahasiswa | user_id | users.id |
-| mahasiswa | kelas_id | kelas.id |
-| dosen | user_id | users.id |
-| jadwal | dosen_id | dosen.id |
-| jadwal | kelas_id | kelas.id |
-| jadwal | mata_kuliah_id | mata_kuliah.id |
-| sesi_presensi | jadwal_id | jadwal.id |
-| presensi | sesi_presensi_id | sesi_presensi.id |
-| presensi | mahasiswa_id | mahasiswa.id |
-
----
-
-# 10. Design Decisions
-
-Untuk menjaga ruang lingkup proyek tetap sederhana namun tetap sesuai praktik pengembangan perangkat lunak, diterapkan keputusan desain berikut.
-
-- Mahasiswa hanya memiliki satu kelas aktif.
-- Semester dan tahun ajaran disimpan pada tabel Jadwal.
-- Nomor pertemuan disimpan pada tabel Sesi Presensi melalui atribut `pertemuan_ke`.
-- QR Code dihasilkan dari token unik setiap sesi presensi.
-- Setiap sesi presensi hanya dapat memiliki satu QR Code aktif.
-- Mahasiswa hanya dapat melakukan satu kali presensi pada setiap sesi.
-- Presensi dapat dilakukan melalui QR Code maupun input manual oleh dosen.
-- Sistem tidak menggunakan tabel Enrollment agar implementasi tetap sederhana dan sesuai ruang lingkup proyek UAS.
-
----
-
-# 11. Future Improvements
-
-Versi berikutnya dapat menambahkan fitur:
-
-- Program Studi
-- Fakultas
-- Tahun Akademik
-- Enrollment / KRS
-- Master Ruangan
-- Notifikasi Email
-- Export PDF
-- Export Excel
-- REST API
-- Mobile Application
-- Integrasi Single Sign-On (SSO)
-
----
-
-# 12. Laravel Eloquent Relationship
-
-| Model | Relationship |
-|---------|-------------|
-| User | hasOne(Mahasiswa), hasOne(Dosen) |
-| Mahasiswa | belongsTo(User), belongsTo(Kelas), hasMany(Presensi) |
-| Dosen | belongsTo(User), hasMany(Jadwal) |
-| Kelas | hasMany(Mahasiswa), hasMany(Jadwal) |
-| MataKuliah | hasMany(Jadwal) |
-| Jadwal | belongsTo(Dosen), belongsTo(Kelas), belongsTo(MataKuliah), hasMany(SesiPresensi) |
-| SesiPresensi | belongsTo(Jadwal), hasMany(Presensi) |
-| Presensi | belongsTo(SesiPresensi), belongsTo(Mahasiswa) |
-
----
-
-# 13. Conclusion
-
-ERD SIABSEN terdiri dari delapan entitas utama yang saling berhubungan untuk mendukung proses autentikasi, pengelolaan data master, pengelolaan jadwal perkuliahan, pembukaan sesi presensi, serta pencatatan kehadiran mahasiswa.
-
-Struktur ini dirancang agar mudah diimplementasikan menggunakan Laravel Eloquent, memenuhi prinsip normalisasi hingga Third Normal Form (3NF), serta tetap sederhana sehingga sesuai dengan ruang lingkup proyek UAS tanpa mengurangi peluang pengembangan pada versi berikutnya.
+# 5. Primary Keys & Foreign Keys
+
+| Tabel | Primary Key | Foreign Keys | References |
+| :--- | :--- | :--- | :--- |
+| `users` | `id` | - | - |
+| `prodi` | `id` | - | - |
+| `kelas` | `id` | `prodi_id` | `prodi.id` |
+| `mahasiswa` | `id` | `user_id`, `kelas_id` | `users.id`, `kelas.id` |
+| `dosen` | `id` | `user_id` | `users.id` |
+| `mata_kuliah` | `id` | - | - |
+| `jadwal` | `id` | `dosen_id`, `kelas_id`, `mata_kuliah_id` | `dosen.id`, `kelas.id`, `mata_kuliah.id` |
+| `sesi_presensi`| `id` | `jadwal_id` | `jadwal.id` |
+| `presensi` | `id` | `sesi_presensi_id`, `mahasiswa_id` | `sesi_presensi.id`, `mahasiswa.id` |
+| `pengajuan_izins`| `id` | `user_id` | `users.id` |
+| `komplain_presensis`| `id` | `presensi_id`, `user_id` | `presensi.id`, `users.id` |
+| `pengumumen` | `id` | - | - |
+| `kalender_akademiks`| `id` | - | - |
+| `activity_logs`| `id` | `user_id` | `users.id` |
