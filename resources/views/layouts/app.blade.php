@@ -193,18 +193,191 @@
                     </div>
 
                     {{-- Right Actions --}}
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3" x-data="{ notifyOpen: false, helpOpen: false, readNotifications: false }">
                         <div class="relative hidden sm:block">
                             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
                             <input class="pl-10 pr-4 py-2 border border-outline-variant rounded-lg text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-transparent w-64 bg-transparent" placeholder="Cari data..." type="text" />
                         </div>
-                        <button class="p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:opacity-80 relative">
-                            <span class="material-symbols-outlined">notifications</span>
-                            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
-                        </button>
-                        <button class="p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:opacity-80 hidden sm:block">
-                            <span class="material-symbols-outlined">help</span>
-                        </button>
+
+                        {{-- 1. NOTIFICATIONS DROPDOWN --}}
+                        <div class="relative">
+                            <button @click="notifyOpen = !notifyOpen" class="p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:opacity-80 relative rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Pemberitahuan">
+                                <span class="material-symbols-outlined">notifications</span>
+                                @if (isset($globalNotifications) && $globalNotifications->count() > 0)
+                                    <span x-show="!readNotifications" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-white"></span>
+                                @endif
+                            </button>
+
+                            {{-- Notification Panel --}}
+                            <div x-show="notifyOpen" 
+                                 @click.away="notifyOpen = false"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95"
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-95"
+                                 class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden"
+                                 style="display: none;">
+                                
+                                <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-headline-sm font-bold text-on-surface">Pemberitahuan</h3>
+                                        @if (isset($globalNotifications) && $globalNotifications->count() > 0)
+                                            <span x-show="!readNotifications" class="px-2 py-0.5 text-xs font-bold bg-primary/10 text-primary rounded-full">
+                                                {{ $globalNotifications->count() }} Baru
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <button @click="readNotifications = true" class="text-xs font-label-medium text-primary hover:underline">
+                                        Tandai dibaca
+                                    </button>
+                                </div>
+
+                                <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                                    @forelse ($globalNotifications ?? [] as $notify)
+                                        <a href="{{ $notify['url'] }}" @click="notifyOpen = false" class="p-4 flex gap-3 hover:bg-slate-50 transition-colors group block">
+                                            <div class="w-10 h-10 rounded-xl {{ $notify['color'] }} flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-[20px]">{{ $notify['icon'] }}</span>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex items-center justify-between mb-0.5">
+                                                    <p class="font-label-medium text-xs font-bold text-on-surface group-hover:text-primary transition-colors truncate">{{ $notify['title'] }}</p>
+                                                    <span class="text-[11px] text-slate-400 font-label-xs shrink-0 ml-2">{{ $notify['time'] }}</span>
+                                                </div>
+                                                <p class="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">{{ $notify['message'] }}</p>
+                                            </div>
+                                        </a>
+                                    @empty
+                                        <div class="py-10 px-4 text-center">
+                                            <span class="material-symbols-outlined text-slate-300 text-4xl mb-2">notifications_off</span>
+                                            <p class="text-xs text-slate-500 font-medium">Tidak ada pemberitahuan baru.</p>
+                                        </div>
+                                    @endforelse
+                                </div>
+
+                                <div class="p-3 border-t border-slate-100 bg-slate-50 text-center">
+                                    <span class="text-xs text-slate-400 font-label-xs">Sistem Presensi Digital SIABSEN UNIROW</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- 2. HELP / PANDUAN BUTTON & MODAL --}}
+                        <div>
+                            <button @click="helpOpen = true" class="p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:opacity-80 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hidden sm:block" title="Pusat Bantuan & Panduan">
+                                <span class="material-symbols-outlined">help</span>
+                            </button>
+
+                            {{-- Help Modal --}}
+                            <div x-show="helpOpen" 
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0"
+                                 x-transition:enter-end="opacity-100"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100"
+                                 x-transition:leave-end="opacity-0"
+                                 class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+                                 style="display: none;">
+                                
+                                <div @click.away="helpOpen = false" 
+                                     class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+                                    
+                                    {{-- Modal Header --}}
+                                    <div class="px-6 py-5 bg-gradient-to-r from-primary to-primary-container text-white flex items-center justify-between shrink-0">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur flex items-center justify-center">
+                                                <span class="material-symbols-outlined text-[24px]">help_center</span>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-headline-sm font-bold text-lg leading-tight">Pusat Bantuan SIABSEN</h3>
+                                                <p class="text-xs text-white/80 font-body-sm mt-0.5">Panduan penggunaan & informasi layanan teknis</p>
+                                            </div>
+                                        </div>
+                                        <button @click="helpOpen = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-[20px]">close</span>
+                                        </button>
+                                    </div>
+
+                                    {{-- Modal Content --}}
+                                    <div class="p-6 overflow-y-auto space-y-6 flex-1 text-on-surface">
+                                        
+                                        {{-- Contact Support Banner --}}
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div class="p-4 rounded-xl bg-teal-50 border border-teal-100 flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                                    <span class="material-symbols-outlined text-[20px]">support_agent</span>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs font-bold text-slate-800">Helpdesk IT UNIROW</p>
+                                                    <p class="text-xs text-slate-600">Gedung Rektorat Lt. 2</p>
+                                                    <p class="text-[11px] text-primary font-bold mt-0.5">08:00 - 16:00 WIB</p>
+                                                </div>
+                                            </div>
+                                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-100 flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-lg bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0">
+                                                    <span class="material-symbols-outlined text-[20px]">mail</span>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs font-bold text-slate-800">Email Support</p>
+                                                    <p class="text-xs text-slate-600">it-support@unirow.ac.id</p>
+                                                    <p class="text-[11px] text-blue-600 font-bold mt-0.5">Respon Max 1x24 Jam</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- FAQ Accordion --}}
+                                        <div>
+                                            <h4 class="font-label-medium font-bold text-slate-900 mb-3 flex items-center gap-2 text-sm">
+                                                <span class="material-symbols-outlined text-primary text-[18px]">quiz</span>
+                                                Pertanyaan Sering Diajukan (FAQ)
+                                            </h4>
+                                            
+                                            <div class="space-y-3" x-data="{ activeFaq: 1 }">
+                                                {{-- FAQ 1 --}}
+                                                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                                                    <button @click="activeFaq = activeFaq === 1 ? 0 : 1" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100/80 text-left font-label-medium text-xs font-bold text-slate-800 flex justify-between items-center transition-colors">
+                                                        <span>Bagaimana cara melakukan Scan QR Presensi Mahasiswa?</span>
+                                                        <span class="material-symbols-outlined text-slate-400 text-[18px]" :class="{ 'rotate-180': activeFaq === 1 }">expand_more</span>
+                                                    </button>
+                                                    <div x-show="activeFaq === 1" class="p-4 bg-white text-xs text-slate-600 leading-relaxed border-t border-slate-100">
+                                                        Buka menu <strong>Scan QR</strong> pada dashboard mahasiswa, izinkan akses kamera HP Anda, lalu arahkan kamera ke layar proyektor dosen untuk memindai token QR. Jika kendala GPS terjadi, pastikan lokasi HP diaktifkan.
+                                                    </div>
+                                                </div>
+
+                                                {{-- FAQ 2 --}}
+                                                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                                                    <button @click="activeFaq = activeFaq === 2 ? 0 : 2" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100/80 text-left font-label-medium text-xs font-bold text-slate-800 flex justify-between items-center transition-colors">
+                                                        <span>Bagaimana cara mengajukan permohonan Izin atau Sakit?</span>
+                                                        <span class="material-symbols-outlined text-slate-400 text-[18px]" :class="{ 'rotate-180': activeFaq === 2 }">expand_more</span>
+                                                    </button>
+                                                    <div x-show="activeFaq === 2" class="p-4 bg-white text-xs text-slate-600 leading-relaxed border-t border-slate-100">
+                                                        Masuk ke menu <strong>Layanan Izin</strong>, klik tombol <strong>Pengajuan Baru</strong>, pilih mata kuliah & tanggal perizinan, sertakan keterangan serta upload dokumen pendukung (seperti Surat Keterangan Dokter).
+                                                    </div>
+                                                </div>
+
+                                                {{-- FAQ 3 --}}
+                                                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                                                    <button @click="activeFaq = activeFaq === 3 ? 0 : 3" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100/80 text-left font-label-medium text-xs font-bold text-slate-800 flex justify-between items-center transition-colors">
+                                                        <span>Apa yang harus dilakukan jika presensi saya tercatat Alpha padahal hadir?</span>
+                                                        <span class="material-symbols-outlined text-slate-400 text-[18px]" :class="{ 'rotate-180': activeFaq === 3 }">expand_more</span>
+                                                    </button>
+                                                    <div x-show="activeFaq === 3" class="p-4 bg-white text-xs text-slate-600 leading-relaxed border-t border-slate-100">
+                                                        Anda dapat mengajukan tiket pada menu <strong>Komplain Presensi</strong>. Sertakan bukti kehadiran (seperti foto suasana kelas atau catatan dosen) agar divalidasi oleh dosen pengampu / admin.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Modal Footer --}}
+                                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                                        <button @click="helpOpen = false" class="px-5 py-2 bg-primary text-white font-label-medium text-xs rounded-lg hover:bg-primary-container transition-colors shadow-sm">
+                                            Tutup Panduan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </header>
 
