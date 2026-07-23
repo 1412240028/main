@@ -161,13 +161,7 @@
                     <form method="POST" action="{{ route('logout') }}" id="logout-form">
                         @csrf
                         <div onclick="document.getElementById('logout-form').submit();" class="flex items-center gap-3 px-2 py-2 hover:bg-slate-800 rounded-lg cursor-pointer transition-colors group relative">
-                            @if (auth()->user()->avatar)
-                                <img class="w-8 h-8 rounded-full object-cover" src="{{ asset('storage/' . auth()->user()->avatar) }}" alt="Avatar" />
-                            @else
-                                <div class="w-8 h-8 rounded-full bg-primary text-white font-bold flex items-center justify-center text-xs flex-shrink-0">
-                                    {{ substr(auth()->user()->name, 0, 2) }}
-                                </div>
-                            @endif
+                            <img class="w-9 h-9 rounded-full object-cover ring-2 ring-primary/20 shrink-0" src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" />
                             <div class="flex-1 min-w-0">
                                 <p class="font-label-medium text-label-medium text-white truncate">{{ auth()->user()->name }}</p>
                                 <p class="font-label-xs text-label-xs text-slate-400 truncate">{{ auth()->user()->email }}</p>

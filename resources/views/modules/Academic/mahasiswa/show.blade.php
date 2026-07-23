@@ -16,9 +16,7 @@
 
                 {{-- Header with Avatar --}}
                 <div class="flex items-center gap-4 mb-6">
-                    <div class="w-16 h-16 rounded-full bg-secondary-fixed-dim/20 text-on-secondary-container font-bold flex items-center justify-center text-xl">
-                        {{ strtoupper(substr($mahasiswa->nama, 0, 2)) }}
-                    </div>
+                    <img src="{{ $mahasiswa->user?->avatar_url ?? asset('images/avatars/mahasiswa.jpg') }}" alt="{{ $mahasiswa->nama }}" class="w-16 h-16 rounded-full object-cover border-2 border-primary shadow-sm shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($mahasiswa->nama) }}&color=005e57&background=e0f2f1';" />
                     <div>
                         <h3 class="text-xl font-bold text-on-surface">{{ $mahasiswa->nama }}</h3>
                         <p class="text-sm text-on-surface-variant font-mono">NIM: {{ $mahasiswa->nim }}</p>

@@ -51,12 +51,7 @@
                             <tr class="hover:bg-slate-50/80 transition-colors">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        @php
-                                            $initials = collect(explode(' ', $item->nama))->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->join('');
-                                        @endphp
-                                        <div class="w-8 h-8 rounded-full bg-secondary-fixed-dim/20 text-secondary-fixed-dim font-bold text-xs flex items-center justify-center shrink-0">
-                                            {{ $initials }}
-                                        </div>
+                                        <img src="{{ $item->user?->avatar_url ?? asset('images/avatars/mahasiswa.jpg') }}" alt="{{ $item->nama }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($item->nama) }}&color=005e57&background=e0f2f1';" />
                                         <span class="font-bold text-on-surface">{{ $item->nama }}</span>
                                     </div>
                                 </td>

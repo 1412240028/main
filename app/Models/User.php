@@ -42,6 +42,21 @@ class User extends Authenticatable
         return $this->hasOne(Dosen::class);
     }
 
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->avatar)) {
+            return asset('storage/' . $this->avatar);
+        }
+
+        $roleAvatar = match ($this->role) {
+            'admin' => 'images/avatars/admin.jpg',
+            'dosen' => 'images/avatars/dosen.jpg',
+            default => 'images/avatars/mahasiswa.jpg',
+        };
+
+        return asset($roleAvatar);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

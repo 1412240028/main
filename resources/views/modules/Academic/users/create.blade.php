@@ -14,8 +14,37 @@
 
             {{-- Form Card --}}
             <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-soft">
-                <form action="{{ route('admin.users.store') }}" method="POST" class="space-y-6">
+                <form action="{{ route('admin.users.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6" x-data="{ previewUrl: null }">
                     @csrf
+
+                    {{-- Avatar --}}
+                    <div>
+                        <label class="block font-label-medium text-sm text-on-surface mb-2">Foto Profil (Avatar)</label>
+                        <div class="flex items-center gap-4">
+                            <div class="relative shrink-0">
+                                <template x-if="previewUrl">
+                                    <img :src="previewUrl" alt="Preview Avatar" class="w-16 h-16 rounded-full object-cover border-2 border-primary shadow-sm" />
+                                </template>
+                                <template x-if="!previewUrl">
+                                    <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 font-bold flex items-center justify-center border-2 border-slate-200">
+                                        <span class="material-symbols-outlined text-2xl">account_circle</span>
+                                    </div>
+                                </template>
+                            </div>
+                            <div>
+                                <label for="avatar" class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 font-label-medium text-xs px-3.5 py-2 rounded-lg transition-colors inline-flex items-center gap-1.5 border border-slate-200">
+                                    <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                                    Pilih Foto
+                                </label>
+                                <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" class="hidden" @change="
+                                    const file = $event.target.files[0];
+                                    if (file) previewUrl = URL.createObjectURL(file);
+                                ">
+                                <p class="text-xs text-slate-400 mt-1">Opsional. Format: JPG, PNG, WEBP (maks. 2MB)</p>
+                                <x-input-error :messages="$errors->get('avatar')" class="mt-1 text-xs text-error font-medium" />
+                            </div>
+                        </div>
+                    </div>
                     <div>
                         <label for="name" class="block font-label-medium text-sm text-on-surface mb-2">Nama Lengkap</label>
                         <input type="text" id="name" name="name" value="{{ old('name') }}" class="w-full px-4 py-3 border border-outline-variant rounded-xl text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white transition-all" placeholder="Masukkan nama lengkap..." required />

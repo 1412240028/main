@@ -52,13 +52,7 @@
                             <tr class="user-row hover:bg-slate-50/80 transition-colors" data-role="{{ strtoupper($user->role) }}" data-name="{{ strtolower($user->name) }}" data-email="{{ strtolower($user->email) }}">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        @if($user->avatar)
-                                            <img src="{{ asset('storage/' . $user->avatar) }}" alt="Avatar" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
-                                        @else
-                                            <div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/20">
-                                                {{ $initials }}
-                                            </div>
-                                        @endif
+                                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&color=005e57&background=e0f2f1';" />
                                         <div>
                                             <p class="font-bold text-on-surface leading-snug">{{ $user->name }}</p>
                                             <p class="text-xs text-slate-400 sm:hidden mt-0.5">{{ $user->email }}</p>

@@ -16,9 +16,7 @@
 
                 {{-- Header with Avatar --}}
                 <div class="flex items-center gap-4 mb-6">
-                    <div class="w-16 h-16 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xl">
-                        {{ strtoupper(substr($dosen->nama, 0, 2)) }}
-                    </div>
+                    <img src="{{ $dosen->user?->avatar_url ?? asset('images/avatars/dosen.jpg') }}" alt="{{ $dosen->nama }}" class="w-16 h-16 rounded-full object-cover border-2 border-primary shadow-sm shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($dosen->nama) }}&color=005e57&background=e0f2f1';" />
                     <div>
                         <h3 class="text-xl font-bold text-on-surface">{{ $dosen->nama }}</h3>
                         <p class="text-sm text-on-surface-variant font-mono">NIDN: {{ $dosen->nidn }}</p>
