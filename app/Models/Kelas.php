@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -14,6 +15,7 @@ class Kelas extends Model
     protected $table = 'kelas';
 
     protected $fillable = [
+        'prodi_id',
         'nama_kelas',
         'angkatan',
         'kapasitas',
@@ -25,6 +27,11 @@ class Kelas extends Model
         return [
             'status' => 'boolean',
         ];
+    }
+
+    public function prodi(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class);
     }
 
     public function mahasiswa(): HasMany
