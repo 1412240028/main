@@ -1,257 +1,52 @@
-# Sitemap
+# SIABSEN Sitemap & Navigation Architecture
 
-> **Project Name:** SIABSEN (Sistem Informasi Presensi Mahasiswa)
->
-> **Version:** 1.0
->
-> **Status:** Final Draft
->
-> **Last Updated:** 1 Juli 2026
+> **Project:** SIABSEN (Sistem Informasi Presensi Mahasiswa - UNIROW)
+> **Version:** 2.0 (Material 3 + Prodi & User Avatar Integrated)
+> **Last Updated:** 23 Juli 2026
 
 ---
 
-# 1. Overview
-
-Sitemap menggambarkan struktur halaman (pages) pada aplikasi SIABSEN berdasarkan hak akses pengguna. Dokumen ini menjadi acuan dalam perancangan navigasi, routing Laravel, dan antarmuka pengguna.
-
----
-
-# 2. User Roles
-
-SIABSEN memiliki tiga jenis pengguna:
-
-- Administrator
-- Dosen
-- Mahasiswa
-
-Masing-masing role memiliki halaman dan fitur yang berbeda sesuai hak aksesnya.
+## 🧭 Public Pages
+- `/` - **Welcome / Landing Page** (Hero section, live roster animation, 6 fitur utama, footer)
+- `/login` - **Auth Login Page** (Split screen M3 layout, login form)
 
 ---
 
-# 3. Public Pages
-
-```text
-Landing Page
-│
-├── Login
-├── Tentang SIABSEN
-└── Kontak
-```
-
-### Deskripsi
-
-| Halaman | Fungsi |
-|----------|--------|
-| Landing Page | Halaman utama aplikasi |
-| Login | Autentikasi pengguna |
-| Tentang | Informasi mengenai SIABSEN |
-| Kontak | Informasi kontak administrator |
+## 👤 Authenticated Common Routes
+- `/dashboard` - **Role Redirector** (Arahkan otomatis ke `/admin/dashboard`, `/dosen/dashboard`, atau `/mahasiswa/dashboard`)
+- `/profile` - **Profile & Security Settings** (Tabbed navigation: Info Profil & Avatar 48px, Keamanan & Password, Hapus Akun)
 
 ---
 
-# 4. Administrator Sitemap
-
-```text
-Dashboard
-│
-├── Dashboard
-│
-├── Master Data
-│   ├── Users
-│   ├── Mahasiswa
-│   ├── Dosen
-│   ├── Kelas
-│   └── Mata Kuliah
-│
-├── Akademik
-│   └── Jadwal
-│
-├── Laporan
-│   ├── Rekap Presensi
-│   ├── Export PDF
-│   └── Export Excel
-│
-├── Profil
-│   ├── Profil Saya
-│   ├── Ubah Password
-│   └── Logout
-```
+## 🛡️ Admin Module (`/admin/*` or Role Admin)
+- `/admin/dashboard` - **Dashboard Utama Admin** (4 Stat Cards, Activity Log, Widget Perizinan & Komplain)
+- `/prodi` - **Manajemen Program Studi** (Index, Create, Edit, Show detail kelas)
+- `/kelas` - **Manajemen Kelas** (Index dengan filter Prodi, Create, Edit, Show detail)
+- `/mata_kuliah` - **Manajemen Mata Kuliah** (Grid Card view, Create, Edit, SKS badge)
+- `/dosen` - **Manajemen Dosen** (Index dengan search & avatar, Create, Edit, Show detail, Delete modal)
+- `/mahasiswa` - **Manajemen Mahasiswa** (Index dengan filter Kelas/Prodi, Create, Edit, Show detail, Delete modal)
+- `/admin/users` - **Manajemen Pengguna** (Index dengan filter Role, Create + Avatar upload, Edit + Avatar upload, Delete)
+- `/admin/jadwal` - **Manajemen Jadwal Kuliah** (Weekly Timetable Grid & List view, Create, Edit, Show)
+- `/admin/presensi/rekap` - **Rekap & Ekspor Presensi** (Filter status/periode, Stat counters, Unduh PDF & Excel)
+- `/admin/pengumuman` - **Manajemen Pengumuman** (CRUD Pengumuman Pinned/Active)
+- `/admin/kalender` - **Manajemen Kalender Akademik** (CRUD Agenda & Kegiatan Kampus)
 
 ---
 
-# 5. Dosen Sitemap
-
-```text
-Dashboard
-│
-├── Dashboard
-│
-├── Jadwal Mengajar
-│
-├── Sesi Presensi
-│   ├── Buka Sesi
-│   ├── QR Code
-│   ├── Presensi Manual
-│   ├── Daftar Kehadiran
-│   └── Tutup Sesi
-│
-├── Laporan
-│   └── Rekap Presensi
-│
-├── Profil
-│   ├── Profil Saya
-│   ├── Ubah Password
-│   └── Logout
-```
+## 👨‍🏫 Dosen Module (`/dosen/*`)
+- `/dosen/dashboard` - **Dashboard Dosen** (Widget Jadwal Hari Ini, Buka Sesi 1-Klik, Sesi Aktif, Tracker Izin)
+- `/dosen/sesi_presensi` - **Manajemen Sesi Presensi** (Index, Create Sesi Pertemuan)
+- `/dosen/sesi_presensi/{id}` - **Proyektor Layar QR Code** (QR Code besar, rotasi token 15s AJAX, live attendee count, Mark Alpha)
 
 ---
 
-# 6. Mahasiswa Sitemap
-
-```text
-Dashboard
-│
-├── Dashboard
-│
-├── Presensi
-│   ├── Scan QR Code
-│   └── Status Presensi
-│
-├── Riwayat Presensi
-│
-├── Jadwal Kuliah
-│
-├── Profil
-│   ├── Profil Saya
-│   ├── Ubah Password
-│   └── Logout
-```
+## 🎓 Mahasiswa Module (`/mahasiswa/*`)
+- `/mahasiswa/dashboard` - **Dashboard Mahasiswa** (Counter status presensi, Gauge persentase hadir, Timeline presensi, Pengumuman)
+- `/mahasiswa/presensi/scan` - **Scanner QR Presensi** (Kamera pemindai HTML5, Geofencing radius 500m, Input Token Manual)
+- `/mahasiswa/presensi/history` - **Riwayat Presensi** (Daftar histori kehadiran per sesi & mata kuliah)
 
 ---
 
-# 7. Navigation Structure
-
-```text
-Public
-│
-├── Login
-│
-└── Dashboard
-    │
-    ├── Administrator
-    │   ├── Master Data
-    │   ├── Akademik
-    │   ├── Laporan
-    │   └── Profil
-    │
-    ├── Dosen
-    │   ├── Jadwal Mengajar
-    │   ├── Sesi Presensi
-    │   ├── Laporan
-    │   └── Profil
-    │
-    └── Mahasiswa
-        ├── Presensi
-        ├── Riwayat Presensi
-        ├── Jadwal Kuliah
-        └── Profil
-```
-
----
-
-# 8. Sidebar Menu
-
-## Administrator
-
-```text
-🏠 Dashboard
-
-📁 Master Data
-   ├── Users
-   ├── Mahasiswa
-   ├── Dosen
-   ├── Kelas
-   └── Mata Kuliah
-
-📅 Jadwal
-
-📊 Laporan
-
-👤 Profil
-
-🚪 Logout
-```
-
----
-
-## Dosen
-
-```text
-🏠 Dashboard
-
-📅 Jadwal Mengajar
-
-🟢 Sesi Presensi
-
-📊 Laporan
-
-👤 Profil
-
-🚪 Logout
-```
-
----
-
-## Mahasiswa
-
-```text
-🏠 Dashboard
-
-📲 Presensi
-
-📅 Jadwal Kuliah
-
-📖 Riwayat Presensi
-
-👤 Profil
-
-🚪 Logout
-```
-
----
-
-# 9. Route Group (Laravel)
-
-```text
-/
-
-├── login
-
-├── dashboard
-
-├── admin
-│   ├── users
-│   ├── mahasiswa
-│   ├── dosen
-│   ├── kelas
-│   ├── mata-kuliah
-│   ├── jadwal
-│   └── laporan
-│
-├── dosen
-│   ├── jadwal
-│   ├── sesi-presensi
-│   └── laporan
-│
-└── mahasiswa
-    ├── presensi
-    ├── jadwal
-    ├── riwayat
-    └── profil
-```
-
----
-
-# 10. Conclusion
-
-Struktur navigasi SIABSEN dirancang berdasarkan role pengguna sehingga setiap aktor hanya dapat mengakses halaman yang sesuai dengan hak aksesnya. Sitemap ini menjadi acuan dalam pembuatan wireframe, routing Laravel, middleware, dan implementasi antarmuka aplikasi.
+## ✉️ Services & Support Routes (All Roles)
+- `/izin` - **Pengajuan Surat Izin / Sakit** (Index list status, Form upload dropzone berkas dokter)
+- `/komplain` - **Komplain Presensi** (Index tiket aduan, Form buat tiket komplain rujukan sesi)

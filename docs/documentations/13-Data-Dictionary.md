@@ -1,238 +1,221 @@
-# Data Dictionary (Database Schema)
+# Data Dictionary - SIABSEN Database Schema
 
-> **Project Name:** SIABSEN (Sistem Informasi Presensi Mahasiswa)
->
-> **Version:** 1.0
->
-> **Status:** Final Draft
->
-> **Last Updated:** 1 Juli 2026
+> **Database:** `siabsen` (MySQL 8.0)
+> **Engine:** InnoDB | **Charset:** utf8mb4_unicode_ci
+> **Last Updated:** 23 Juli 2026
 
 ---
 
-# 1. Overview
-
-Dokumen Data Dictionary mendefinisikan struktur setiap tabel pada basis data SIABSEN, meliputi nama kolom, tipe data, panjang data, constraint, nilai default, serta deskripsi setiap atribut.
-
-Dokumen ini menjadi acuan utama dalam implementasi database menggunakan Laravel Migration dan MySQL.
-
----
-
-# 2. Database Information
-
-| Item | Value |
-|------|-------|
-| DBMS | MySQL 8.x / MariaDB 11.x |
-| Framework | Laravel 12 |
-| Character Set | utf8mb4 |
-| Collation | utf8mb4_unicode_ci |
-| Engine | InnoDB |
-| Primary Key | BIGINT UNSIGNED |
-| Foreign Key | BIGINT UNSIGNED |
-| Soft Delete | Ya (Master Data) |
-| Timestamp | created_at, updated_at |
+## 1. Table: `users`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik User |
+| `name` | VARCHAR(255) | No | - | Nama Lengkap User |
+| `email` | VARCHAR(255) UNIQUE | No | - | Alamat Email Login |
+| `email_verified_at`| TIMESTAMP | Yes | NULL | Timestamp Verifikasi Email |
+| `password` | VARCHAR(255) | No | - | Password Hash Bcrypt |
+| `role` | ENUM('admin','dosen','mahasiswa') | No | - | Peranan Pengguna |
+| `avatar` | VARCHAR(255) | Yes | NULL | Relative Path Foto Profil Avatar |
+| `remember_token` | VARCHAR(100) | Yes | NULL | Token Remember Me |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
 
 ---
 
-# 3. Naming Convention
-
-## Table
-
-Menggunakan format:
-
-snake_case
-
-Contoh:
-
-- users
-- mahasiswa
-- mata_kuliah
-- sesi_presensi
+## 2. Table: `prodi`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Program Studi |
+| `kode_prodi` | VARCHAR(10) UNIQUE | No | - | Kode Singkat Prodi (e.g. TIF, SI, HKM) |
+| `nama_prodi` | VARCHAR(100) | No | - | Nama Lengkap Program Studi |
+| `jenjang` | VARCHAR(5) | No | 'S1' | Jenjang Pendidikan (S1, S2, D3, D4) |
+| `status` | BOOLEAN | No | true | Status Keaktifan Prodi |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+| `deleted_at` | TIMESTAMP | Yes | NULL | Soft Delete Timestamp |
 
 ---
 
-## Column
-
-Menggunakan snake_case.
-
-Contoh:
-
-- user_id
-- kelas_id
-- tahun_ajaran
-- jam_mulai
-
----
-
-## Foreign Key
-
-Format:
-
-nama_tabel_id
-
-Contoh:
-
-- user_id
-- dosen_id
-- jadwal_id
+## 3. Table: `kelas`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Kelas |
+| `prodi_id` | BIGINT FK | Yes | NULL | Foreign Key ke `prodi.id` |
+| `nama_kelas` | VARCHAR(50) | No | - | Nama Kelas (e.g. TIF24A, TIF24B) |
+| `angkatan` | YEAR | No | - | Tahun Angkatan Kelas |
+| `kapasitas` | INT | No | 40 | Kapasitas Maksimal Mahasiswa |
+| `status` | BOOLEAN | No | true | Status Keaktifan Kelas |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+| `deleted_at` | TIMESTAMP | Yes | NULL | Soft Delete Timestamp |
 
 ---
 
-## Primary Key
-
-Seluruh tabel menggunakan:
-
-id
+## 4. Table: `mahasiswa`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Mahasiswa |
+| `user_id` | BIGINT FK UNIQUE | No | - | Foreign Key ke `users.id` |
+| `kelas_id` | BIGINT FK | Yes | NULL | Foreign Key ke `kelas.id` |
+| `nim` | VARCHAR(20) UNIQUE | No | - | Nomor Induk Mahasiswa |
+| `nama` | VARCHAR(255) | No | - | Nama Lengkap Mahasiswa |
+| `jenis_kelamin` | ENUM('L','P') | No | - | Jenis Kelamin (Laki-laki/Perempuan) |
+| `tanggal_lahir` | DATE | Yes | NULL | Tanggal Lahir |
+| `no_hp` | VARCHAR(20) | Yes | NULL | Nomor Telepon / WhatsApp |
+| `alamat` | TEXT | Yes | NULL | Alamat Domisili |
+| `angkatan` | YEAR | No | - | Tahun Masuk Kuliah |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+| `deleted_at` | TIMESTAMP | Yes | NULL | Soft Delete Timestamp |
 
 ---
 
-# 4. Table Structure
-TABLE 1 — USERS
-## 4.1 users
+## 5. Table: `dosen`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Dosen |
+| `user_id` | BIGINT FK UNIQUE | No | - | Foreign Key ke `users.id` |
+| `nidn` | VARCHAR(20) UNIQUE | No | - | Nomor Induk Dosen Nasional |
+| `nama` | VARCHAR(255) | No | - | Nama Lengkap & Gelar |
+| `jenis_kelamin` | ENUM('L','P') | No | - | Jenis Kelamin |
+| `no_hp` | VARCHAR(20) | Yes | NULL | Nomor Telepon |
+| `alamat` | TEXT | Yes | NULL | Alamat Domisili |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+| `deleted_at` | TIMESTAMP | Yes | NULL | Soft Delete Timestamp |
 
-Deskripsi:
+---
 
-Menyimpan data akun pengguna.
+## 6. Table: `mata_kuliah`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Mata Kuliah |
+| `kode` | VARCHAR(20) UNIQUE | No | - | Kode Mata Kuliah |
+| `nama` | VARCHAR(255) | No | - | Nama Mata Kuliah |
+| `sks` | INT | No | 3 | Jumlah Bobot SKS |
+| `status` | BOOLEAN | No | true | Status Keaktifan |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+| `deleted_at` | TIMESTAMP | Yes | NULL | Soft Delete Timestamp |
 
-| Column | Type | Length | Constraint | Default | Description |
-|---------|------|---------|------------|----------|-------------|
-| id | BIGINT | - | PK AI | - | Primary Key |
-| name | VARCHAR | 100 | NOT NULL | - | Nama pengguna |
-| email | VARCHAR | 100 | UNIQUE | - | Email login |
-| email_verified_at | TIMESTAMP | - | NULL | NULL | Verifikasi email |
-| password | VARCHAR | 255 | NOT NULL | - | Password hash |
-| role | ENUM | - | NOT NULL | mahasiswa | admin, dosen, mahasiswa |
-| avatar | VARCHAR | 255 | NULL | NULL | Foto profil |
-| remember_token | VARCHAR | 100 | NULL | NULL | Remember login |
-| created_at | TIMESTAMP | - | - | CURRENT_TIMESTAMP | Dibuat |
-| updated_at | TIMESTAMP | - | - | CURRENT_TIMESTAMP | Diubah |
-TABLE 2 — MAHASISWA
-## 4.2 mahasiswa
+---
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| user_id | BIGINT | FK |
-| kelas_id | BIGINT | FK |
-| nim | VARCHAR(20) | UNIQUE |
-| nama | VARCHAR(100) | NOT NULL |
-| jenis_kelamin | ENUM('L','P') | NOT NULL |
-| tanggal_lahir | DATE | NULL |
-| no_hp | VARCHAR(20) | NULL |
-| alamat | TEXT | NULL |
-| angkatan | YEAR | NOT NULL |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-| deleted_at | TIMESTAMP | Soft Delete |
-TABLE 3 — DOSEN
-## 4.3 dosen
+## 7. Table: `jadwal`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Jadwal |
+| `dosen_id` | BIGINT FK | No | - | Foreign Key ke `dosen.id` |
+| `kelas_id` | BIGINT FK | No | - | Foreign Key ke `kelas.id` |
+| `mata_kuliah_id` | BIGINT FK | No | - | Foreign Key ke `mata_kuliah.id` |
+| `semester` | ENUM('GANJIL','GENAP')| No | 'GANJIL'| Semester Perkuliahan |
+| `tahun_ajaran` | VARCHAR(10) | No | - | Tahun Ajaran (e.g. 2024/2025) |
+| `hari` | VARCHAR(10) | No | - | Hari Kuliah (Senin - Sabtu) |
+| `jam_mulai` | TIME | No | - | Waktu Mulai Perkuliahan |
+| `jam_selesai` | TIME | No | - | Waktu Selesai Perkuliahan |
+| `ruangan` | VARCHAR(50) | No | - | Kode/Nama Ruangan |
+| `status` | BOOLEAN | No | true | Status Keaktifan Jadwal |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+| `deleted_at` | TIMESTAMP | Yes | NULL | Soft Delete Timestamp |
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| user_id | BIGINT | FK |
-| nidn | VARCHAR(20) | UNIQUE |
-| nama | VARCHAR(100) | NOT NULL |
-| jenis_kelamin | ENUM('L','P') | NOT NULL |
-| no_hp | VARCHAR(20) | NULL |
-| alamat | TEXT | NULL |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-| deleted_at | TIMESTAMP | Soft Delete |
-TABLE 4 — KELAS
-## 4.4 kelas
+---
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| nama_kelas | VARCHAR(30) | UNIQUE |
-| angkatan | YEAR | NOT NULL |
-| kapasitas | INT | DEFAULT 40 |
-| status | BOOLEAN | DEFAULT TRUE |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-| deleted_at | TIMESTAMP | Soft Delete |
-TABLE 5 — MATA_KULIAH
-## 4.5 mata_kuliah
+## 8. Table: `sesi_presensi`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Sesi Presensi |
+| `jadwal_id` | BIGINT FK | No | - | Foreign Key ke `jadwal.id` |
+| `pertemuan_ke` | INT | No | - | Pertemuan Ke (1 - 16) |
+| `tanggal` | DATE | No | - | Tanggal Sesi Presensi |
+| `token` | VARCHAR(12) | No | - | Token QR Dinamis (Rotasi 15s) |
+| `opened_at` | DATETIME | Yes | NULL | Waktu Sesi Dibuka |
+| `expired_at` | DATETIME | Yes | NULL | Waktu Expired Token QR |
+| `closed_at` | DATETIME | Yes | NULL | Waktu Sesi Ditutup |
+| `status` | ENUM('OPEN','CLOSED')| No | 'OPEN' | Status Sesi Presensi |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| kode | VARCHAR(20) | UNIQUE |
-| nama | VARCHAR(100) | NOT NULL |
-| sks | TINYINT | NOT NULL |
-| status | BOOLEAN | DEFAULT TRUE |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-| deleted_at | TIMESTAMP | Soft Delete |
-TABLE 6 — JADWAL
-## 4.6 jadwal
+---
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| dosen_id | BIGINT | FK |
-| kelas_id | BIGINT | FK |
-| mata_kuliah_id | BIGINT | FK |
-| semester | ENUM('Ganjil','Genap') | NOT NULL |
-| tahun_ajaran | VARCHAR(20) | NOT NULL |
-| hari | ENUM | NOT NULL |
-| jam_mulai | TIME | NOT NULL |
-| jam_selesai | TIME | NOT NULL |
-| ruangan | VARCHAR(50) | NULL |
-| status | BOOLEAN | DEFAULT TRUE |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-| deleted_at | TIMESTAMP | Soft Delete |
-TABLE 7 — SESI_PRESENSI
-## 4.7 sesi_presensi
+## 9. Table: `presensi`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Presensi |
+| `sesi_presensi_id` | BIGINT FK | No | - | Foreign Key ke `sesi_presensi.id` |
+| `mahasiswa_id` | BIGINT FK | No | - | Foreign Key ke `mahasiswa.id` |
+| `status` | ENUM | No | 'HADIR' | Status (HADIR, TERLAMBAT, IZIN, SAKIT, ALPHA) |
+| `metode` | ENUM('QR','MANUAL')| No | 'QR' | Metode Presensi |
+| `waktu_presensi` | DATETIME | No | - | Timestamp Presensi |
+| `catatan` | TEXT | Yes | NULL | Catatan Tambahan |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| jadwal_id | BIGINT | FK |
-| pertemuan_ke | TINYINT | NOT NULL |
-| tanggal | DATE | NOT NULL |
-| token | VARCHAR(100) | UNIQUE |
-| opened_at | DATETIME | NOT NULL |
-| expired_at | DATETIME | NOT NULL |
-| closed_at | DATETIME | NULL |
-| status | ENUM('OPEN','CLOSED','CANCELLED') | NOT NULL |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-TABLE 8 — PRESENSI
-## 4.8 presensi
+---
 
-| Column | Type | Constraint |
-|---------|------|------------|
-| id | BIGINT | PK AI |
-| sesi_presensi_id | BIGINT | FK |
-| mahasiswa_id | BIGINT | FK |
-| status | ENUM('HADIR','TERLAMBAT','IZIN','SAKIT','ALPHA') | NOT NULL |
-| metode | ENUM('QR','MANUAL') | NOT NULL |
-| waktu_presensi | DATETIME | NULL |
-| catatan | TEXT | NULL |
-| created_at | TIMESTAMP | - |
-| updated_at | TIMESTAMP | - |
-5. Index Recommendation
-| Table | Index |
-|---------|------|
-| users | email |
-| mahasiswa | nim |
-| dosen | nidn |
-| mata_kuliah | kode |
-| jadwal | hari, semester |
-| sesi_presensi | token |
-| presensi | mahasiswa_id, sesi_presensi_id |
-6. Foreign Key Rules
-| Child | Parent | On Update | On Delete |
-|---------|---------|-----------|-----------|
-| mahasiswa.user_id | users.id | CASCADE | CASCADE |
-| dosen.user_id | users.id | CASCADE | CASCADE |
-| mahasiswa.kelas_id | kelas.id | CASCADE | RESTRICT |
-| jadwal.kelas_id | kelas.id | CASCADE | RESTRICT |
-| jadwal.dosen_id | dosen.id | CASCADE | RESTRICT |
-| jadwal.mata_kuliah_id | mata_kuliah.id | CASCADE | RESTRICT |
-| sesi_presensi.jadwal_id | jadwal.id | CASCADE | CASCADE |
-| presensi.sesi_presensi_id | sesi_presensi.id | CASCADE | CASCADE |
-| presensi.mahasiswa_id | mahasiswa.id | CASCADE | RESTRICT |
+## 10. Table: `pengajuan_izins`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Pengajuan Izin |
+| `user_id` | BIGINT FK | No | - | Foreign Key ke `users.id` |
+| `jenis` | ENUM('IZIN','SAKIT') | No | 'IZIN' | Jenis Perizinan |
+| `tanggal_mulai` | DATE | No | - | Tanggal Mulai Izin |
+| `tanggal_selesai` | DATE | No | - | Tanggal Selesai Izin |
+| `alasan` | TEXT | No | - | Alasan Pengajuan |
+| `file_bukti` | VARCHAR(255) | Yes | NULL | Path Berkas Surat Dokter/Bukti |
+| `status` | ENUM | No | 'PENDING' | Status (PENDING, APPROVED, REJECTED) |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+
+---
+
+## 11. Table: `komplain_presensis`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Komplain Presensi |
+| `presensi_id` | BIGINT FK | Yes | NULL | Foreign Key ke `presensi.id` |
+| `user_id` | BIGINT FK | No | - | Foreign Key ke `users.id` |
+| `subjek` | VARCHAR(255) | No | - | Judul/Subjek Aduan Komplain |
+| `pesan` | TEXT | No | - | Rincian Isu Presensi |
+| `status` | ENUM | No | 'PENDING' | Status (PENDING, RESOLVED, REJECTED) |
+| `balasan` | TEXT | Yes | NULL | Jawaban Solusi dari Admin/Dosen |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+
+---
+
+## 12. Table: `pengumumen`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Pengumuman |
+| `judul` | VARCHAR(255) | No | - | Judul Pengumuman |
+| `konten` | TEXT | No | - | Isi Pesan Pengumuman |
+| `is_active` | BOOLEAN | No | true | Status Pin/Aktif Pengumuman |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+
+---
+
+## 13. Table: `kalender_akademiks`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Agenda Kalender |
+| `judul` | VARCHAR(255) | No | - | Nama Agenda Akademik |
+| `tanggal_mulai` | DATE | No | - | Tanggal Mulai Kegiatan |
+| `tanggal_selesai` | DATE | No | - | Tanggal Selesai Kegiatan |
+| `kategori` | ENUM | No | 'AKADEMIK' | Kategori (LIBUR, UJIAN, KEGIATAN, AKADEMIK) |
+| `keterangan` | TEXT | Yes | NULL | Catatan Detail Kegiatan |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Dibuat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
+
+---
+
+## 14. Table: `activity_logs`
+| Column | Type | Nullable | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `id` | BIGINT PK AUTO_INCREMENT | No | - | ID Unik Log Aktivitas |
+| `user_id` | BIGINT FK | Yes | NULL | Foreign Key ke `users.id` |
+| `action` | VARCHAR(100) | No | - | Jenis Aksi (LOGIN, QR_SCAN, UPDATE_PROFILE) |
+| `description` | TEXT | Yes | NULL | Deskripsi Rincian Aktivitas |
+| `ip_address` | VARCHAR(45) | Yes | NULL | Alamat IP Perangkat |
+| `created_at` | TIMESTAMP | Yes | NULL | Waktu Log Dicatat |
+| `updated_at` | TIMESTAMP | Yes | NULL | Waktu Diperbarui |
