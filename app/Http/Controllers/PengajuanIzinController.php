@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Jadwal;
 use App\Models\PengajuanIzin;
+use App\Models\Presensi;
+use App\Models\SesiPresensi;
 use Illuminate\Http\Request;
 
 class PengajuanIzinController extends Controller
@@ -77,6 +79,26 @@ class PengajuanIzinController extends Controller
         ]);
 
         // TODO: Auto create presensi record if this is specific to a Jadwal/Sesi
+        if ($izin->jadwal_id && $izin->user && $izin->user->mahasiswa) {
+            $sesi = SesiPresensi::where('jadwal_id', $izin->jadwal_id)
+                ->whereDate('tanggal', $izin->tanggal)
+                ->first();
+
+            if ($sesi) {
+                Presensi::updateOrCreate(
+                    [
+                        'sesi_presensi_id' => $sesi->id,
+                        'mahasiswa_id' => $izin->user->mahasiswa->id,
+                    ],
+                    [
+                        'status' => $izin->jenis, // SAKIT or IZIN
+                        'metode' => 'MANUAL',
+                        'waktu_presensi' => now(),
+                        'catatan' => 'Auto-generated from approved Izin/Sakit: ' . $izin->keterangan,
+                    ]
+                );
+            }
+        }
 
         return back()->with('success', 'Izin disetujui.');
     }

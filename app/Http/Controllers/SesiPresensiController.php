@@ -180,6 +180,55 @@ class SesiPresensiController extends Controller
             ->with('success', $missingMahasiswaIds->count().' mahasiswa ditandai Alpha.');
     }
 
+    public function getQrCode(SesiPresensi $sesiPresensi)
+    {
+        $this->authorizeDosenSession($sesiPresensi);
+
+        $qrCodeSvg = $sesiPresensi->status === 'OPEN'
+            ? (string) QrCode::size(220)->generate($sesiPresensi->token)
+            : null;
+
+        $sesiPresensi->loadMissing('presensi');
+        $statusCounts = [
+            'HADIR' => 0,
+            'TERLAMBAT' => 0,
+            'IZIN' => 0,
+            'SAKIT' => 0,
+            'ALPHA' => 0,
+        ];
+        foreach ($sesiPresensi->presensi as $presensi) {
+            $statusCounts[$presensi->status] = ($statusCounts[$presensi->status] ?? 0) + 1;
+        }
+
+        return response()->json([
+            'status' => $sesiPresensi->status,
+            'token' => $sesiPresensi->token,
+            'qrCode' => $qrCodeSvg,
+            'counts' => $statusCounts,
+            'total_presensi' => $sesiPresensi->presensi->count(),
+        ]);
+    }
+
+    public function rotateToken(SesiPresensi $sesiPresensi)
+    {
+        $this->authorizeDosenSession($sesiPresensi);
+
+        if ($sesiPresensi->status !== 'OPEN') {
+            return response()->json(['error' => 'Sesi presensi tidak dalam status aktif.'], 400);
+        }
+
+        $newToken = Str::upper(Str::random(12));
+        $sesiPresensi->update(['token' => $newToken]);
+
+        $qrCodeSvg = (string) QrCode::size(220)->generate($newToken);
+
+        return response()->json([
+            'success' => true,
+            'token' => $newToken,
+            'qrCode' => $qrCodeSvg,
+        ]);
+    }
+
     protected function authorizeDosenSession(SesiPresensi $sesiPresensi): void
     {
         $dosenId = auth()->user()->dosen?->id;
