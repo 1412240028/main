@@ -36,112 +36,81 @@
             </a>
         </div>
 
-        <!-- Dashboard Grid -->
+        <!-- Stats Grid (Responsive 4-Column Row) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+
+            <!-- Stat Card 1: Tingkat Kehadiran -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-soft hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-3">
+                    <p class="font-label-xs text-xs font-bold text-on-surface-variant uppercase tracking-wider">Tingkat Kehadiran</p>
+                    <div class="w-10 h-10 rounded-xl {{ $attendancePercentage < 75 ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600' }} flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[22px]">analytics</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-numeric-token text-3xl font-bold {{ $attendancePercentage < 75 ? 'text-red-600' : 'text-on-surface' }} leading-none">{{ $attendancePercentage }}%</span>
+                    </div>
+                    @if ($totalPresensi > 0 && $attendancePercentage < 75)
+                        <span class="mt-2.5 font-label-xs text-[11px] text-red-600 font-bold inline-flex items-center gap-1 bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                            <span class="material-symbols-outlined text-[13px]">warning</span> Kehadiran &lt; 75% (Syarat UAS)
+                        </span>
+                    @elseif ($totalPresensi > 0)
+                        <span class="mt-2.5 font-label-xs text-[11px] text-emerald-700 font-bold inline-flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            <span class="material-symbols-outlined text-[13px]">verified</span> Memenuhi Syarat UAS
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Stat Card 2: Hadir -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-soft hover:border-emerald-500/40 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-3">
+                    <p class="font-label-xs text-xs font-bold text-on-surface-variant uppercase tracking-wider">Hadir</p>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[22px]" data-weight="fill">check_circle</span>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $statusCounts['HADIR'] + $statusCounts['TERLAMBAT'] }}</span>
+                    <span class="font-body-sm text-xs font-medium text-slate-500">Sesi</span>
+                </div>
+            </div>
+
+            <!-- Stat Card 3: Sakit/Izin -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-soft hover:border-blue-500/40 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-3">
+                    <p class="font-label-xs text-xs font-bold text-on-surface-variant uppercase tracking-wider">Sakit / Izin</p>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[22px]" data-weight="fill">info</span>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $statusCounts['SAKIT'] + $statusCounts['IZIN'] }}</span>
+                    <span class="font-body-sm text-xs font-medium text-slate-500">Sesi</span>
+                </div>
+            </div>
+
+            <!-- Stat Card 4: Alpa -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-soft hover:border-red-500/40 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-3">
+                    <p class="font-label-xs text-xs font-bold text-on-surface-variant uppercase tracking-wider">Alpa</p>
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[22px]" data-weight="fill">cancel</span>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $statusCounts['ALPHA'] }}</span>
+                    <span class="font-body-sm text-xs font-medium text-slate-500">Sesi</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Section -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
-            <!-- Stats Bento -->
-            <div class="xl:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
-
-                    <!-- Stat Card 1 -->
-                    <div class="bg-white p-card-padding rounded-xl border border-slate-200 shadow-soft flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <p class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wide">Tingkat Kehadiran</p>
-                            <span class="material-symbols-outlined text-primary">analytics</span>
-                        </div>
-                        <div class="flex items-end gap-2">
-                            <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $attendancePercentage }}%</span>
-                            <span class="font-label-xs text-label-xs text-status-hadir flex items-center bg-green-50 px-1.5 py-0.5 rounded">
-                                <span class="material-symbols-outlined text-[14px]">trending_up</span> +2%
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Stat Card 2 -->
-                    <div class="bg-white p-card-padding rounded-xl border border-slate-200 shadow-soft flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <p class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wide">Hadir</p>
-                            <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-status-hadir text-[16px]" data-weight="fill">check_circle</span>
-                            </div>
-                        </div>
-                        <div class="flex items-end gap-2">
-                            <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $statusCounts['HADIR'] + $statusCounts['TERLAMBAT'] }}</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant">Sesi</span>
-                        </div>
-                    </div>
-
-                    <!-- Stat Card 3 -->
-                    <div class="bg-white p-card-padding rounded-xl border border-slate-200 shadow-soft flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <p class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wide">Sakit/Izin</p>
-                            <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-status-izin text-[16px]" data-weight="fill">info</span>
-                            </div>
-                        </div>
-                        <div class="flex items-end gap-2">
-                            <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $statusCounts['SAKIT'] + $statusCounts['IZIN'] }}</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant">Sesi</span>
-                        </div>
-                    </div>
-
-                    <!-- Stat Card 4 -->
-                    <div class="bg-white p-card-padding rounded-xl border border-slate-200 shadow-soft flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <p class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wide">Alpa</p>
-                            <div class="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-status-alpa text-[16px]" data-weight="fill">cancel</span>
-                            </div>
-                        </div>
-                        <div class="flex items-end gap-2">
-                            <span class="font-numeric-token text-3xl font-bold text-on-surface leading-none">{{ $statusCounts['ALPHA'] }}</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant">Sesi</span>
-                        </div>
-                    </div>
-            </div>
-
-            <!-- Announcements -->
-            <div class="xl:col-span-4 bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden flex flex-col h-full">
-                <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                    <h3 class="font-headline-lg text-headline-lg font-bold text-on-surface flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary">campaign</span> Pengumuman
-                    </h3>
-                </div>
-                <div class="p-0 divide-y divide-slate-100 flex-1 overflow-y-auto">
-                    @forelse($pengumuman as $p)
-                        @php
-                            if ($p->kategori === 'PENTING') {
-                                $badgeBg = 'bg-red-100';
-                                $badgeText = 'text-red-700';
-                            } elseif ($p->kategori === 'AKADEMIK') {
-                                $badgeBg = 'bg-blue-100';
-                                $badgeText = 'text-blue-700';
-                            } else {
-                                $badgeBg = 'bg-slate-100';
-                                $badgeText = 'text-slate-700';
-                            }
-                        @endphp
-                        <div class="p-4 hover:bg-slate-50 transition-colors cursor-pointer group">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {{ $badgeBg }} {{ $badgeText }}">{{ $p->kategori ?? 'Umum' }}</span>
-                                <span class="font-label-xs text-label-xs text-on-surface-variant">{{ $p->created_at->diffForHumans() }}</span>
-                            </div>
-                            <h4 class="font-label-medium text-label-medium font-bold text-on-surface group-hover:text-primary transition-colors">{{ $p->judul }}</h4>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">{{ $p->konten }}</p>
-                        </div>
-                    @empty
-                        <div class="p-6 text-center text-slate-500">
-                            <span class="material-symbols-outlined text-3xl mb-2 text-slate-300">campaign</span>
-                            <p class="font-body-sm text-sm">Tidak ada pengumuman saat ini.</p>
-                        </div>
-                    @endforelse
-                </div>
-                <div class="p-3 border-t border-slate-200 bg-slate-50 text-center">
-                    <a href="#" class="font-label-medium text-label-medium text-primary hover:underline font-medium">Lihat Semua Pengumuman</a>
-                </div>
-            </div>
-
-            <!-- Schedule Table -->
-            <div class="xl:col-span-8 bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden flex flex-col h-full">
+            <!-- Schedule Table (xl:col-span-8) -->
+            <div class="xl:col-span-8 bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden flex flex-col">
                 <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                     <h3 class="font-headline-lg text-headline-lg font-bold text-on-surface">Jadwal Kuliah Hari Ini <span class="text-sm font-normal text-slate-500">({{ $hariIni }})</span></h3>
                     <a href="{{ route('mahasiswa.presensi.history') }}" class="text-primary font-label-medium text-label-medium hover:underline flex items-center gap-1">
@@ -234,20 +203,63 @@
                 @endif
             </div>
 
-            <!-- Quick Actions -->
-            <div class="xl:col-span-4 bg-primary rounded-xl p-card-padding text-white shadow-card relative overflow-hidden">
-                        <div class="absolute -right-8 -top-8 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
-                        <h3 class="font-headline-lg text-headline-lg font-bold mb-4 relative z-10">Aksi Cepat</h3>
-                        <div class="grid grid-cols-2 gap-3 relative z-10">
-                            <a href="{{ route('izin.create') }}" class="bg-primary-container hover:bg-surface-tint transition-colors p-3 rounded-lg flex flex-col items-center justify-center text-center gap-2 border border-primary-fixed-dim/30">
-                                <span class="material-symbols-outlined text-on-primary-container">description</span>
-                                <span class="font-label-xs text-label-xs font-medium text-on-primary-container">Surat Izin</span>
-                            </a>
-                            <a href="{{ route('komplain.create') }}" class="bg-primary-container hover:bg-surface-tint transition-colors p-3 rounded-lg flex flex-col items-center justify-center text-center gap-2 border border-primary-fixed-dim/30">
-                                <span class="material-symbols-outlined text-on-primary-container">pending_actions</span>
-                                <span class="font-label-xs text-label-xs font-medium text-on-primary-container">Komplain Presensi</span>
-                            </a>
-                        </div>
+            <!-- Right Sidebar: Announcements & Quick Actions (xl:col-span-4) -->
+            <div class="xl:col-span-4 space-y-6">
+                
+                <!-- Announcements -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                        <h3 class="font-headline-lg text-headline-lg font-bold text-on-surface flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">campaign</span> Pengumuman
+                        </h3>
+                    </div>
+                    <div class="p-0 divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                        @forelse($pengumuman as $p)
+                            @php
+                                if ($p->kategori === 'PENTING') {
+                                    $badgeBg = 'bg-red-100';
+                                    $badgeText = 'text-red-700';
+                                } elseif ($p->kategori === 'AKADEMIK') {
+                                    $badgeBg = 'bg-blue-100';
+                                    $badgeText = 'text-blue-700';
+                                } else {
+                                    $badgeBg = 'bg-slate-100';
+                                    $badgeText = 'text-slate-700';
+                                }
+                            @endphp
+                            <div class="p-4 hover:bg-slate-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {{ $badgeBg }} {{ $badgeText }}">{{ $p->kategori ?? 'Umum' }}</span>
+                                    <span class="font-label-xs text-label-xs text-on-surface-variant">{{ $p->created_at->diffForHumans() }}</span>
+                                </div>
+                                <h4 class="font-label-medium text-label-medium font-bold text-on-surface group-hover:text-primary transition-colors">{{ $p->judul }}</h4>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">{{ $p->konten }}</p>
+                            </div>
+                        @empty
+                            <div class="p-6 text-center text-slate-500">
+                                <span class="material-symbols-outlined text-3xl mb-2 text-slate-300">campaign</span>
+                                <p class="font-body-sm text-sm">Tidak ada pengumuman saat ini.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-primary rounded-xl p-5 text-white shadow-card relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
+                    <h3 class="font-headline-lg text-headline-lg font-bold mb-3 relative z-10">Aksi Cepat</h3>
+                    <div class="grid grid-cols-2 gap-3 relative z-10">
+                        <a href="{{ route('izin.create') }}" class="bg-primary-container hover:bg-surface-tint transition-colors p-3 rounded-lg flex flex-col items-center justify-center text-center gap-2 border border-primary-fixed-dim/30">
+                            <span class="material-symbols-outlined text-on-primary-container">description</span>
+                            <span class="font-label-xs text-label-xs font-medium text-on-primary-container">Surat Izin</span>
+                        </a>
+                        <a href="{{ route('komplain.create') }}" class="bg-primary-container hover:bg-surface-tint transition-colors p-3 rounded-lg flex flex-col items-center justify-center text-center gap-2 border border-primary-fixed-dim/30">
+                            <span class="material-symbols-outlined text-on-primary-container">pending_actions</span>
+                            <span class="font-label-xs text-label-xs font-medium text-on-primary-container">Komplain Presensi</span>
+                        </a>
+                    </div>
+                </div>
+
             </div>
 
         </div>
