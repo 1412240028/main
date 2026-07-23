@@ -82,6 +82,10 @@
                     </a>
 
                     @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'bg-primary text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800 transition-colors' }} flex items-center gap-3 px-4 py-3 rounded-lg font-label-medium text-label-medium">
+                            <span class="material-symbols-outlined">manage_accounts</span>
+                            Manajemen Users
+                        </a>
                         <a href="{{ route('kelas.index') }}" class="{{ request()->routeIs('kelas.*') ? 'bg-primary text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800 transition-colors' }} flex items-center gap-3 px-4 py-3 rounded-lg font-label-medium text-label-medium">
                             <span class="material-symbols-outlined">school</span>
                             Manajemen Kelas

@@ -97,10 +97,16 @@
                                 </a>
                             @endif
 
-                            <button type="button" class="bg-green-600 hover:bg-green-700 text-white font-label-medium px-4 py-2 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-colors ml-auto hidden md:flex" onclick="alert('Fitur Export Excel/PDF segera hadir!')">
-                                <span class="material-symbols-outlined text-[18px]">download</span>
-                                Export Data
-                            </button>
+                            <div class="flex gap-2 ml-auto hidden md:flex">
+                                <button type="submit" formaction="{{ route('admin.presensi.export_pdf') }}" class="bg-red-600 hover:bg-red-700 text-white font-label-medium px-4 py-2 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                                    PDF
+                                </button>
+                                <button type="submit" formaction="{{ route('admin.presensi.export_excel') }}" class="bg-green-600 hover:bg-green-700 text-white font-label-medium px-4 py-2 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">grid_on</span>
+                                    Excel
+                                </button>
+                            </div>
                         </div>
                     </div>
 

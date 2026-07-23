@@ -103,7 +103,7 @@
                     
                     <div class="mt-6 mb-4">
                         <div class="bg-white/90 backdrop-blur rounded-xl p-4 text-center border border-white/50 shadow-inner">
-                            <span class="font-display-md text-display-md font-bold tracking-[0.2em] text-primary font-numeric-token">{{ $sesiPresensi->token }}</span>
+                            <span id="token-display" class="font-display-md text-display-md font-bold tracking-[0.2em] text-primary font-numeric-token">{{ $sesiPresensi->token }}</span>
                         </div>
                     </div>
                 </div>
@@ -135,17 +135,25 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                 <!-- QR Code Display -->
                 <div class="bg-white rounded-xl border border-slate-200 shadow-soft p-6 flex flex-col items-center justify-center text-center">
-                    <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Scan QR Code</h3>
-                    <p class="text-sm font-body-sm text-on-surface-variant mb-6 max-w-sm">Tampilkan QR code ini di layar proyektor agar mahasiswa dapat melakukan presensi mandiri menggunakan aplikasi mereka.</p>
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Scan QR Code</h3>
+                        <span class="inline-flex items-center gap-1 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            Live Update
+                        </span>
+                    </div>
+                    <p class="text-sm font-body-sm text-on-surface-variant mb-6 max-w-sm">Tampilkan QR code ini di layar proyektor agar mahasiswa dapat melakukan presensi mandiri.</p>
                     
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 inline-block">
+                    <div id="qr-code-container" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 inline-block transition-all">
                         {!! $qrCode !!}
                     </div>
                     
-                    <button type="button" class="mt-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-label-medium text-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">fullscreen</span>
-                        Perbesar QR Code
-                    </button>
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+                        <button type="button" id="btn-rotate-token" class="bg-primary/10 hover:bg-primary/20 text-primary font-label-medium text-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-colors border border-primary/20">
+                            <span class="material-symbols-outlined text-[18px]">autorenew</span>
+                            Rotasi Token Sekarang
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Manual Input Form -->
@@ -270,4 +278,62 @@
         </div>
 
     </div>
+
+    @if ($sesiPresensi->status === 'OPEN')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const sesiId = {{ $sesiPresensi->id }};
+                const tokenDisplay = document.getElementById('token-display');
+                const qrContainer = document.getElementById('qr-code-container');
+                const btnRotate = document.getElementById('btn-rotate-token');
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+                async function fetchQr() {
+                    try {
+                        const response = await fetch(`/dosen/sesi_presensi/${sesiId}/qr`);
+                        if (!response.ok) return;
+                        const data = await response.json();
+                        if (data.token && tokenDisplay) {
+                            tokenDisplay.textContent = data.token;
+                        }
+                        if (data.qrCode && qrContainer) {
+                            qrContainer.innerHTML = data.qrCode;
+                        }
+                    } catch (e) {
+                        console.error('Failed to fetch QR:', e);
+                    }
+                }
+
+                if (btnRotate) {
+                    btnRotate.addEventListener('click', async function () {
+                        btnRotate.disabled = true;
+                        btnRotate.classList.add('opacity-50');
+                        try {
+                            const response = await fetch(`/dosen/sesi_presensi/${sesiId}/rotate-token`, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': csrfToken,
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json'
+                                }
+                            });
+                            const data = await response.json();
+                            if (data.success) {
+                                if (tokenDisplay) tokenDisplay.textContent = data.token;
+                                if (qrContainer) qrContainer.innerHTML = data.qrCode;
+                            }
+                        } catch (e) {
+                            console.error('Failed to rotate token:', e);
+                        } finally {
+                            btnRotate.disabled = false;
+                            btnRotate.classList.remove('opacity-50');
+                        }
+                    });
+                }
+
+                // Auto refresh QR and attendance every 15 seconds
+                setInterval(fetchQr, 15000);
+            });
+        </script>
+    @endif
 </x-app-layout>

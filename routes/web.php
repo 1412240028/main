@@ -12,6 +12,7 @@ use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SesiPresensiController;
+use App\Http\Controllers\UserController;
 use App\Models\Dosen;
 use App\Models\Jadwal as JadwalModel;
 use App\Models\Kelas;
@@ -208,6 +209,8 @@ Route::middleware('auth')->group(function () {
     // Dosen only: sesi presensi
     Route::middleware('role:dosen')->prefix('dosen')->name('dosen.')->group(function () {
         Route::resource('sesi_presensi', SesiPresensiController::class)->only(['index', 'create', 'store', 'show']);
+        Route::get('sesi_presensi/{sesi_presensi}/qr', [SesiPresensiController::class, 'getQrCode'])->name('sesi_presensi.qr');
+        Route::post('sesi_presensi/{sesi_presensi}/rotate-token', [SesiPresensiController::class, 'rotateToken'])->name('sesi_presensi.rotate-token');
         Route::patch('sesi_presensi/{sesi_presensi}/close', [SesiPresensiController::class, 'close'])->name('sesi_presensi.close');
         Route::post('sesi_presensi/{sesi_presensi}/mark-alpha', [SesiPresensiController::class, 'markAlpha'])->name('sesi_presensi.mark-alpha');
         Route::post('sesi_presensi/{sesi_presensi}/presensi', [PresensiController::class, 'store'])->name('sesi_presensi.presensi.store');
@@ -232,15 +235,18 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('presensi/history', [PresensiController::class, 'history'])->name('presensi.history');
         Route::get('presensi/scan', [PresensiController::class, 'showScanForm'])->name('presensi.scan.form');
-        Route::post('presensi/scan', [PresensiController::class, 'scan'])->name('presensi.scan');
+        Route::post('presensi/scan', [PresensiController::class, 'scan'])->middleware('throttle:10,1')->name('presensi.scan');
     });
 
     // Admin only: rekap presensi, pengumuman, kalender
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('presensi/rekap', [PresensiController::class, 'rekap'])->name('presensi.rekap');
+        Route::get('presensi/rekap/pdf', [PresensiController::class, 'exportPdf'])->name('presensi.export_pdf');
+        Route::get('presensi/rekap/excel', [PresensiController::class, 'exportExcel'])->name('presensi.export_excel');
 
         Route::resource('pengumuman', PengumumanController::class);
         Route::resource('kalender', KalenderAkademikController::class);
+        Route::resource('users', UserController::class)->except(['show']);
     });
 
     // Izin & Komplain (All roles have different views/actions inside controller, but we group them)

@@ -86,10 +86,13 @@
                         
                         <form id="scan-form" method="POST" action="{{ route('mahasiswa.presensi.scan') }}" class="relative z-10">
                             @csrf
+                            <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}" />
+                            <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}" />
                             
                             <div class="mb-4">
                                 <input id="token" name="token" type="text" class="w-full px-4 py-3 border border-primary/30 rounded-lg text-center text-display-sm font-bold tracking-[0.2em] font-numeric-token text-primary focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white shadow-inner uppercase transition-all" value="{{ old('token') }}" placeholder="--- ---" required autocomplete="off" />
                                 <x-input-error :messages="$errors->get('token')" class="mt-2 text-error text-xs font-medium" />
+                                <x-input-error :messages="$errors->get('location')" class="mt-2 text-error text-xs font-medium" />
                             </div>
 
                             <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white font-label-medium text-base px-4 py-3 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-colors mt-6">
@@ -247,7 +250,23 @@
                 setStatus('Kamera dihentikan. Silakan klik "Mulai Kamera" untuk memindai.', 'neutral');
             });
 
-            // Format token input with hyphens if desired, or just uppercase
+            // Request geolocation
+            const latInput = document.getElementById('latitude');
+            const lngInput = document.getElementById('longitude');
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        if (latInput) latInput.value = pos.coords.latitude;
+                        if (lngInput) lngInput.value = pos.coords.longitude;
+                    },
+                    (err) => {
+                        console.warn('Geolocation disabled or denied:', err.message);
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            }
+
+            // Format token input
             tokenInput.addEventListener('input', (e) => {
                 e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
             });
