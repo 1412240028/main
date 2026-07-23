@@ -23,7 +23,20 @@
                             <input id="nama_kelas" name="nama_kelas" type="text" class="w-full px-4 py-2 border border-outline-variant rounded-lg text-body-sm focus:border-primary focus:ring-1 focus:ring-primary bg-white transition-colors" value="{{ old('nama_kelas') }}" placeholder="Contoh: TI24A" required autofocus />
                             <x-input-error :messages="$errors->get('nama_kelas')" class="mt-2 text-error text-xs" />
                         </div>
-                        
+                        <!-- Program Studi -->
+                        <div>
+                            <label for="prodi_id" class="block font-label-medium text-label-medium text-on-surface mb-2">Program Studi</label>
+                            <select id="prodi_id" name="prodi_id" class="w-full px-4 py-2 border border-outline-variant rounded-lg text-body-sm focus:border-primary focus:ring-1 focus:ring-primary bg-white transition-colors">
+                                <option value="">-- Pilih Program Studi --</option>
+                                @foreach($prodiList as $prodi)
+                                    <option value="{{ $prodi->id }}" {{ old('prodi_id') == $prodi->id ? 'selected' : '' }}>
+                                        [{{ $prodi->kode_prodi }}] {{ $prodi->nama_prodi }} ({{ $prodi->jenjang }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('prodi_id')" class="mt-2 text-error text-xs" />
+                        </div>
+
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <!-- Angkatan -->
                             <div>

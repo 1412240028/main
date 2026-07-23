@@ -6,6 +6,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'SIABSEN') }}</title>
+        <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
         <!-- Fonts & Icons -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -59,8 +61,8 @@
             <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="h-screen w-sidebar-expanded fixed left-0 top-0 bg-slate-900 border-r border-slate-800 z-50 flex flex-col p-4 transition-transform duration-300 ease-in-out md:translate-x-0">
                 {{-- Header/Brand --}}
                 <div class="flex items-center gap-3 mb-8 px-2 mt-2">
-                    <div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-white" data-weight="fill">school</span>
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-slate-700 shadow-sm">
+                        <img src="{{ asset('images/logo.jpg') }}" alt="Logo SIABSEN" class="w-full h-full object-cover" />
                     </div>
                     <div>
                         <h1 class="font-headline-2xl text-headline-2xl font-bold text-white tracking-tight">SIABSEN</h1>
@@ -85,6 +87,10 @@
                         <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'bg-primary text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800 transition-colors' }} flex items-center gap-3 px-4 py-3 rounded-lg font-label-medium text-label-medium">
                             <span class="material-symbols-outlined">manage_accounts</span>
                             Manajemen Users
+                        </a>
+                        <a href="{{ route('prodi.index') }}" class="{{ request()->routeIs('prodi.*') ? 'bg-primary text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800 transition-colors' }} flex items-center gap-3 px-4 py-3 rounded-lg font-label-medium text-label-medium">
+                            <span class="material-symbols-outlined">domain</span>
+                            Program Studi
                         </a>
                         <a href="{{ route('kelas.index') }}" class="{{ request()->routeIs('kelas.*') ? 'bg-primary text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800 transition-colors' }} flex items-center gap-3 px-4 py-3 rounded-lg font-label-medium text-label-medium">
                             <span class="material-symbols-outlined">school</span>

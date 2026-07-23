@@ -21,13 +21,21 @@
             <!-- Toolbar (Search & Filter) -->
             <div class="p-4 md:p-5 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/50">
                 <form method="GET" action="{{ route('kelas.index') }}" class="w-full sm:w-auto flex flex-col sm:flex-row gap-3">
-                    <div class="relative w-full sm:w-72">
+                    <div class="relative w-full sm:w-64">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kelas..." class="w-full pl-9 pr-4 py-2 border border-outline-variant rounded-lg text-body-sm focus:border-primary focus:ring-1 focus:ring-primary bg-white transition-colors">
                     </div>
+                    <select name="prodi" class="px-4 py-2 border border-outline-variant rounded-lg text-body-sm focus:border-primary focus:ring-1 focus:ring-primary bg-white transition-colors" onchange="this.form.submit()">
+                        <option value="">-- Semua Prodi --</option>
+                        @foreach($prodiList as $prodi)
+                            <option value="{{ $prodi->id }}" {{ request('prodi') == $prodi->id ? 'selected' : '' }}>
+                                [{{ $prodi->kode_prodi }}] {{ $prodi->nama_prodi }}
+                            </option>
+                        @endforeach
+                    </select>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-white border border-outline-variant rounded-lg text-body-sm font-label-medium hover:bg-slate-50 transition-colors shadow-sm">Cari</button>
-                        @if (request('search'))
+                        @if (request('search') || request('prodi'))
                             <a href="{{ route('kelas.index') }}" class="px-4 py-2 text-error hover:bg-error-container/50 rounded-lg text-body-sm font-label-medium transition-colors">Reset</a>
                         @endif
                     </div>
@@ -40,6 +48,7 @@
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 font-label-xs text-label-xs text-slate-500 uppercase tracking-wider">
                             <th class="px-6 py-4 font-medium">Nama Kelas</th>
+                            <th class="px-6 py-4 font-medium">Program Studi</th>
                             <th class="px-6 py-4 font-medium">Angkatan</th>
                             <th class="px-6 py-4 font-medium">Kapasitas</th>
                             <th class="px-6 py-4 font-medium">Status</th>
@@ -50,6 +59,15 @@
                         @forelse ($kelas as $item)
                             <tr class="hover:bg-slate-50/80 transition-colors">
                                 <td class="px-6 py-4 font-bold text-on-surface">{{ $item->nama_kelas }}</td>
+                                <td class="px-6 py-4">
+                                    @if($item->prodi)
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-label-xs text-label-xs font-semibold">
+                                            <span class="font-numeric-token font-bold text-primary">{{ $item->prodi->kode_prodi }}</span> - {{ $item->prodi->nama_prodi }}
+                                        </span>
+                                    @else
+                                        <span class="text-slate-400 text-xs italic">-</span>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-4">{{ $item->angkatan }}</td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-2 text-slate-600">
@@ -109,7 +127,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-12 text-center text-slate-500">
+                                <td colspan="6" class="px-6 py-12 text-center text-slate-500">
                                     <span class="material-symbols-outlined text-4xl mb-2 text-slate-300">school</span>
                                     <p class="font-body-sm">Belum ada data kelas yang terdaftar.</p>
                                 </td>

@@ -4,6 +4,7 @@ use App\Http\Controllers\DosenController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\KalenderAkademikController;
 use App\Http\Controllers\KelasController;
+use App\Http\Controllers\ProdiController;
 use App\Http\Controllers\KomplainPresensiController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MataKuliahController;
@@ -198,6 +199,7 @@ Route::middleware('auth')->group(function () {
 
     // Admin only: create, edit, delete
     Route::middleware('role:admin')->group(function () {
+        Route::resource('prodi', ProdiController::class)->except(['index', 'show']);
         Route::resource('kelas', KelasController::class)
             ->parameters(['kelas' => 'kelas'])
             ->except(['index', 'show']);
@@ -218,6 +220,7 @@ Route::middleware('auth')->group(function () {
 
     // Admin + Dosen: boleh lihat aja
     Route::middleware('role:admin,dosen')->group(function () {
+        Route::resource('prodi', ProdiController::class)->only(['index', 'show']);
         Route::resource('kelas', KelasController::class)
             ->parameters(['kelas' => 'kelas'])
             ->only(['index', 'show']);
