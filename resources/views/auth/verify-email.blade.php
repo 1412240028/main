@@ -1,33 +1,35 @@
 <x-guest-layout>
     <div class="mb-6 text-center">
-        <h2 class="font-headline-xl text-headline-xl font-bold text-on-surface">Verifikasi Email</h2>
-        <p class="text-on-surface-variant text-body-sm mt-1">
-            {{ __('Terima kasih telah mendaftar! Sebelum memulai, mohon verifikasi alamat email Anda dengan mengklik tautan yang baru saja kami kirimkan. Jika Anda tidak menerima email tersebut, klik tombol di bawah untuk mengirim ulang.') }}
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#e2f4ea] text-[#16a34a] mb-3 shadow-sm">
+            <span class="material-symbols-outlined text-[24px]">mark_email_read</span>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Verifikasi Email Anda</h2>
+        <p class="text-xs text-slate-500 mt-1.5 font-medium leading-relaxed">
+            Terima kasih telah mendaftar! Kami telah mengirimkan tautan verifikasi ke email Anda. Silakan periksa kotak masuk atau folder spam Anda.
         </p>
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-6 font-medium text-sm text-status-hadir bg-green-50 p-3 rounded-lg border border-green-200">
-            {{ __('Tautan verifikasi baru telah dikirim ke alamat email yang Anda berikan saat pendaftaran.') }}
+        <div class="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-emerald-600">check_circle</span>
+            Tautan verifikasi baru telah berhasil dikirim ke alamat email Anda.
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <div class="space-y-3 pt-2">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Kirim Ulang Email Verifikasi') }}
-                </x-primary-button>
-            </div>
+            <button type="submit" class="btn-submit">
+                <span class="material-symbols-outlined">forward_to_inbox</span>
+                <span>Kirim Ulang Email Verifikasi</span>
+            </button>
         </form>
 
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" class="text-center">
             @csrf
-
-            <button type="submit" class="underline text-sm font-label-medium text-on-surface-variant hover:text-primary rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors">
-                {{ __('Logout') }}
+            <button type="submit" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-red-600 transition-colors pt-2">
+                <span class="material-symbols-outlined text-[16px]">logout</span>
+                Keluar dari Akun (Logout)
             </button>
         </form>
     </div>

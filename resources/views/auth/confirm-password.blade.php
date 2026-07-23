@@ -1,30 +1,41 @@
 <x-guest-layout>
     <div class="mb-6 text-center">
-        <h2 class="font-headline-xl text-headline-xl font-bold text-on-surface">Konfirmasi Password</h2>
-        <p class="text-on-surface-variant text-body-sm mt-1">
-            {{ __('Ini adalah area aman dari aplikasi. Harap konfirmasi password Anda sebelum melanjutkan.') }}
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#fff2dc] text-[#815600] mb-3 shadow-sm">
+            <span class="material-symbols-outlined text-[24px]">shield</span>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Konfirmasi Password</h2>
+        <p class="text-xs text-slate-500 mt-1.5 font-medium leading-relaxed">
+            Ini adalah area aman aplikasi. Harap masukkan password Anda untuk memverifikasi identitas sebelum melanjutkan.
         </p>
     </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-4">
         @csrf
 
         <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Password Anda
+            </label>
+            <div class="input-group">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input id="password" 
+                       type="password" 
+                       name="password" 
+                       required 
+                       autocomplete="current-password" 
+                       placeholder="••••••••" 
+                       class="custom-input @error('password') border-red-500 @enderror" />
+            </div>
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5 text-xs text-red-600" />
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Konfirmasi') }}
-            </x-primary-button>
+        <!-- Submit Button -->
+        <div class="pt-2">
+            <button type="submit" class="btn-submit">
+                <span class="material-symbols-outlined">verified_user</span>
+                <span>Konfirmasi & Lanjutkan</span>
+            </button>
         </div>
     </form>
 </x-guest-layout>
