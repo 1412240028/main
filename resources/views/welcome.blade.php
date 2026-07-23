@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIABSEN — Presensi Digital UNIROW Tuban</title>
 <meta name="description" content="SIABSEN: sistem presensi kampus dengan QR dinamis, validasi GPS, dan rekap otomatis untuk Admin, Dosen, dan Mahasiswa.">
+<link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+<link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -339,7 +341,7 @@
 <header class="site">
   <div class="wrap nav">
     <div class="brand">
-      <div class="brand-mark"><span class="material-symbols-outlined">qr_code_2</span></div>
+      <div class="brand-mark" style="overflow:hidden; border-radius:10px;"><img src="{{ asset('images/logo.jpg') }}" alt="SIABSEN Logo" style="width:100%; height:100%; object-fit:cover;" /></div>
       <div class="brand-text"><b>SIABSEN</b><span>UNIROW Tuban</span></div>
     </div>
     <nav class="nav-links">
@@ -367,9 +369,9 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow"><span class="dot"></span> Presensi Digital Kampus</span>
-        <h1>Absen Kelas,<br>Bukan Ngantre <em>Kertas.</em></h1>
-        <p class="lead">SIABSEN ganti selembar kertas presensi keliling kelas dengan QR yang berganti otomatis dan pengecekan lokasi GPS Haversine. Dosen tinggal buka sesi, mahasiswa scan, rekapnya kelar sendiri.</p>
+        <span class="eyebrow"><span class="dot"></span> Presensi Digital Akademik</span>
+        <h1>Presensi Perkuliahan<br>Modern &amp; <em>Terpadu.</em></h1>
+        <p class="lead">SIABSEN memodernisasi pencatatan presensi perkuliahan di lingkungan UNIROW Tuban dengan sistem QR Code dinamis dan verifikasi area lokasi perkuliahan. Dosen membuka sesi kuliah, mahasiswa melakukan presensi mandiri, dan rekapitulasi data tersimpan secara akurat.</p>
         <div class="hero-cta">
           @auth
             <a href="{{ route('dashboard') }}" class="btn btn-primary">
@@ -429,47 +431,47 @@
     <div class="wrap">
       <div class="sec-head center">
         <span class="eyebrow">Tiga Peran, Satu Sistem</span>
-        <h2>Semua Pihak Kebagian Panel Sendiri</h2>
-        <p>Hak akses dipisah dari awal — bukan sekadar beda tampilan, tapi beda kewenangan dan beda dashboard.</p>
+        <h2>Antarmuka Terintegrasi Berdasarkan Peran</h2>
+        <p>Sistem menyediakan hak akses terstruktur yang disesuaikan dengan kewenangan masing-masing entitas akademik.</p>
       </div>
 
       <div class="roles-grid">
         <div class="role-card reveal">
           <div class="role-icon"><span class="material-symbols-outlined">admin_panel_settings</span></div>
-          <span class="tag">Kendali Penuh</span>
+          <span class="tag">Administrator</span>
           <h3>Admin</h3>
-          <p class="desc">Pegang seluruh data kampus — dari akun dosen, mata kuliah, jadwal, sampai rekap semua kelas. Kelola pengumuman dan kalender akademik. Hak akses cuma dikasih lewat admin lain.</p>
+          <p class="desc">Mengelola data master akademik meliputi akun pengguna, jadwal perkuliahan, mata kuliah, pengumuman kampus, kalender akademik, serta rekapitulasi presensi seluruh program studi.</p>
           <ul>
-            <li><span class="material-symbols-outlined">check_circle</span> Kelola akun, kelas & mata kuliah</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Atur jadwal & pengumuman kampus</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Verifikasi izin & komplain presensi</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Ekspor rekap PDF & Excel</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pengelolaan data user, kelas &amp; mata kuliah</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Penjadwalan &amp; pengumuman akademik</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Verifikasi izin &amp; klarifikasi presensi</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Ekspor rekapitulasi PDF &amp; Excel</li>
           </ul>
         </div>
 
         <div class="role-card reveal">
           <div class="role-icon"><span class="material-symbols-outlined">co_present</span></div>
-          <span class="tag">Pegang Sesi</span>
+          <span class="tag">Pengampu Perkuliahan</span>
           <h3>Dosen</h3>
-          <p class="desc">Buka sesi presensi dari HP atau laptop, lihat siapa yang sudah scan detik itu juga, tandai status manual, rotasi token, dan tutup sesi — semua dari satu layar.</p>
+          <p class="desc">Membuka sesi presensi perkuliahan, menampilkan QR Code pada layar proyektor, memantau kehadiran mahasiswa secara langsung, serta memverifikasi pengajuan izin.</p>
           <ul>
-            <li><span class="material-symbols-outlined">check_circle</span> Buka sesi & tampilkan QR proyektor</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Rotasi token & auto-Alpa saat tutup</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Input presensi manual per mahasiswa</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Verifikasi izin/sakit & komplain</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pembukaan sesi &amp; tampilan QR proyektor</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pembaruan token &amp; penutupan sesi otomatis</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pengisian presensi manual per mahasiswa</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Verifikasi permohonan izin &amp; komplain</li>
           </ul>
         </div>
 
         <div class="role-card reveal">
           <div class="role-icon"><span class="material-symbols-outlined">school</span></div>
-          <span class="tag">Scan & Selesai</span>
+          <span class="tag">Peserta Didik</span>
           <h3>Mahasiswa</h3>
-          <p class="desc">Scan sekali, presensi langsung tercatat. Persentase kehadiran kelihatan tiap saat, jadi nggak kaget pas mendekati syarat UAS.</p>
+          <p class="desc">Melakukan pemindaian QR Code untuk pencatatan kehadiran mandiri, memantau riwayat akumulasi kehadiran, serta mengajukan permohonan izin atau sakit secara resmi.</p>
           <ul>
-            <li><span class="material-symbols-outlined">check_circle</span> Scan QR atau ketik token 12 digit</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Lihat riwayat & persentase hadir</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Ajukan izin/sakit + lampiran file</li>
-            <li><span class="material-symbols-outlined">check_circle</span> Kirim komplain jika status salah</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pemindaian QR Code atau input token manual</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pemantauan persentase kelayakan UAS</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pengajuan izin/sakit beserta bukti lampiran</li>
+            <li><span class="material-symbols-outlined">check_circle</span> Pengajuan sanggahan/komplain kehadiran</li>
           </ul>
         </div>
       </div>
@@ -480,24 +482,24 @@
   <section id="fitur" style="background:#fff;">
     <div class="wrap">
       <div class="sec-head center reveal">
-        <span class="eyebrow">Yang Bikin Beda</span>
-        <h2>Enam Fitur Inti</h2>
-        <p>Bukan sekadar tombol "hadir" — ada lapisan validasi dan otomasi di baliknya.</p>
+        <span class="eyebrow">Keunggulan Sistem</span>
+        <h2>Fitur Utama SIABSEN</h2>
+        <p>Setiap fitur dirancang untuk memastikan proses presensi berjalan akurat, transparan, dan efisien bagi seluruh civitas akademika.</p>
       </div>
 
       <div class="bento">
         <div class="card span2 reveal">
           <div class="ico teal"><span class="material-symbols-outlined">qr_code_scanner</span></div>
-          <h3>QR Dinamis + Token Rotasi</h3>
-          <p>QR Code yang ditampilkan dosen di proyektor bisa dirotasi tokennya kapan saja via AJAX. Foto layar dari WA grup nggak akan berguna karena tokennya sudah diganti. Mahasiswa juga bisa ketik token 12 karakter manual kalau kamera bermasalah.</p>
-          <div class="foot" style="color:var(--primary);"><span class="material-symbols-outlined" style="font-size:17px;">bolt</span> Rotasi token manual oleh dosen via AJAX</div>
+          <h3>QR Code Dinamis dengan Token Berganti</h3>
+          <p>Dosen menampilkan QR Code di layar kelas yang tokennya dapat diperbarui sewaktu-waktu. Mekanisme ini mencegah penyalahgunaan berupa penyebaran kode melalui pesan singkat. Mahasiswa juga dapat memasukkan token secara manual apabila kamera perangkat tidak berfungsi.</p>
+          <div class="foot" style="color:var(--primary);"><span class="material-symbols-outlined" style="font-size:17px;">bolt</span> Token dapat diperbarui kapan saja oleh dosen</div>
         </div>
 
         <div class="card reveal">
           <div class="ico green"><span class="material-symbols-outlined">location_on</span></div>
-          <h3>Validasi GPS Haversine</h3>
-          <p>Posisi mahasiswa dicocokkan ke titik koordinat kampus pakai formula Haversine sebelum presensi disimpan. Kalau jaraknya lebih dari 500 meter, presensi ditolak otomatis.</p>
-          <div class="foot" style="color:var(--hadir);"><span class="material-symbols-outlined" style="font-size:17px;">radar</span> Radius maksimal 500 meter</div>
+          <h3>Verifikasi Area Perkuliahan</h3>
+          <p>Lokasi mahasiswa diverifikasi secara presisi berdasarkan radius area perkuliahan kampus. Presensi hanya dapat diproses jika posisi mahasiswa terverifikasi berada di lingkungan kampus.</p>
+          <div class="foot" style="color:var(--hadir);"><span class="material-symbols-outlined" style="font-size:17px;">radar</span> Geofencing Radius Ruang Kuliah</div>
         </div>
 
         <div class="card reveal">
@@ -510,22 +512,22 @@
         <div class="card reveal">
           <div class="ico blue"><span class="material-symbols-outlined">mail</span></div>
           <h3>Pengajuan Izin & Sakit</h3>
-          <p>Mahasiswa ajukan izin atau sakit langsung dari HP, lengkap dengan lampiran surat (PDF, JPG, PNG). Dosen atau admin verifikasi — status presensi otomatis berubah dari Alpa.</p>
-          <div class="foot" style="color:var(--izin);"><span class="material-symbols-outlined" style="font-size:17px;">attach_file</span> Upload surat pendukung</div>
+          <p>Mahasiswa dapat mengajukan izin atau keterangan sakit melalui dashboard, disertai lampiran surat pendukung (PDF, JPG, PNG). Setelah diverifikasi oleh dosen atau admin, status kehadiran akan diperbarui secara otomatis.</p>
+          <div class="foot" style="color:var(--izin);"><span class="material-symbols-outlined" style="font-size:17px;">attach_file</span> Unggah surat pendukung</div>
         </div>
 
         <div class="card span2 reveal">
           <div class="ico red"><span class="material-symbols-outlined">warning</span></div>
-          <h3>Peringatan Syarat UAS Otomatis</h3>
-          <p>Sistem menghitung persentase kehadiran (Hadir + Terlambat) tiap mahasiswa. Begitu turun di bawah 75%, badge peringatan merah langsung muncul. Di atas 75% dapat badge hijau "Memenuhi Syarat UAS". Yang belum scan saat sesi ditutup otomatis jadi Alpa.</p>
-          <div class="foot" style="color:var(--error);"><span class="material-symbols-outlined" style="font-size:17px;">shield_alert</span> Batas ambang 75% · Auto-Alpa saat sesi ditutup</div>
+          <h3>Pemantauan Syarat Kehadiran UAS</h3>
+          <p>Sistem menghitung persentase kehadiran setiap mahasiswa secara otomatis. Apabila kehadiran berada di bawah ambang batas 75%, indikator peringatan akan ditampilkan. Mahasiswa yang tidak melakukan presensi saat sesi ditutup akan tercatat sebagai Alpa.</p>
+          <div class="foot" style="color:var(--error);"><span class="material-symbols-outlined" style="font-size:17px;">shield_alert</span> Ambang batas kehadiran 75% · Pencatatan Alpa otomatis</div>
         </div>
 
         <div class="card reveal">
           <div class="ico amber"><span class="material-symbols-outlined">rate_review</span></div>
-          <h3>Komplain Presensi</h3>
-          <p>Status presensi salah? Mahasiswa bisa kirim tiket komplain langsung dari dashboard. Dosen atau admin meninjau dan memberikan tanggapan beserta resolusi.</p>
-          <div class="foot" style="color:var(--secondary);"><span class="material-symbols-outlined" style="font-size:17px;">support_agent</span> Resolusi oleh dosen/admin</div>
+          <h3>Pengajuan Komplain Presensi</h3>
+          <p>Apabila terdapat ketidaksesuaian status kehadiran, mahasiswa dapat mengajukan komplain melalui dashboard. Dosen atau admin akan meninjau pengajuan dan memberikan tanggapan beserta resolusinya.</p>
+          <div class="foot" style="color:var(--secondary);"><span class="material-symbols-outlined" style="font-size:17px;">support_agent</span> Ditinjau oleh dosen atau admin</div>
         </div>
       </div>
     </div>
@@ -537,24 +539,24 @@
       <div class="flow reveal">
         <div style="padding:64px 48px 56px;">
           <div class="sec-head center">
-            <span class="eyebrow">Tiga Langkah, Bukan Tiga Formulir</span>
+            <span class="eyebrow">Alur Presensi Digital</span>
             <h2>Cara Kerja SIABSEN</h2>
           </div>
           <div class="flow-grid">
             <div class="flow-step reveal">
               <div class="flow-num">01</div>
-              <h3>Dosen Buka Sesi</h3>
-              <p>Pilih jadwal mata kuliah hari ini dan nomor pertemuan, lalu tampilkan QR Code di layar proyektor kelas. Token 12 karakter bisa dirotasi kapan saja oleh dosen.</p>
+              <h3>Dosen Membuka Sesi Presensi</h3>
+              <p>Dosen memilih jadwal mata kuliah dan nomor pertemuan, kemudian menampilkan QR Code di layar proyektor. Token dapat diperbarui sewaktu-waktu selama sesi berlangsung.</p>
             </div>
             <div class="flow-step reveal">
               <div class="flow-num">02</div>
-              <h3>Mahasiswa Scan</h3>
-              <p>Arahkan kamera HP ke QR, atau ketik token manual jika kamera bermasalah. Lokasi GPS dicek otomatis di balik layar pakai Haversine Formula.</p>
+              <h3>Mahasiswa Melakukan Presensi</h3>
+              <p>Mahasiswa memindai QR Code menggunakan kamera perangkat, atau memasukkan token secara manual. Lokasi mahasiswa diverifikasi secara otomatis berdasarkan radius area kampus.</p>
             </div>
             <div class="flow-step reveal">
               <div class="flow-num">03</div>
-              <h3>Rekap Terbentuk Sendiri</h3>
-              <p>Status kehadiran tersimpan real-time. Dosen tinggal tandai izin/sakit yang tersisa, tutup sesi — yang belum hadir otomatis jadi Alpa.</p>
+              <h3>Rekapitulasi Otomatis</h3>
+              <p>Data kehadiran tercatat secara langsung. Dosen dapat memperbarui status izin atau sakit, kemudian menutup sesi. Mahasiswa yang belum tercatat akan otomatis diberi status Alpa.</p>
             </div>
           </div>
         </div>
@@ -566,41 +568,41 @@
   <section id="faq" style="background:#fff;">
     <div class="wrap">
       <div class="sec-head center reveal">
-        <span class="eyebrow">Sebelum Tanya Dosen</span>
-        <h2>Pertanyaan yang Sering Muncul</h2>
+        <span class="eyebrow">Informasi Umum</span>
+        <h2>Pertanyaan yang Sering Diajukan</h2>
       </div>
       <div class="faq-list">
         <details open class="reveal">
-          <summary>Kamera nggak bisa baca QR-nya, gimana?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Di bawah QR yang tampil di layar dosen ada token 12 karakter. Token itu bisa diketik manual lewat form presensi tanpa kamera sama sekali.</p>
+          <summary>Bagaimana jika kamera tidak dapat memindai QR Code?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Di bawah QR Code yang ditampilkan dosen terdapat token 12 karakter. Token tersebut dapat dimasukkan secara manual melalui formulir presensi tanpa memerlukan kamera.</p>
         </details>
         <details class="reveal">
-          <summary>Lokasi GPS wajib nyala terus pas scan?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Ya, izin lokasi browser perlu aktif supaya sistem bisa mencocokkan posisi mahasiswa dengan titik koordinat kampus. Kalau jaraknya lebih dari 500 meter, presensi akan ditolak.</p>
+          <summary>Apakah layanan lokasi harus aktif saat melakukan presensi?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Ya, izin lokasi pada browser perlu diaktifkan agar sistem dapat memverifikasi bahwa mahasiswa berada di lingkungan kampus. Jika posisi berada di luar radius yang ditentukan, presensi tidak dapat diproses.</p>
         </details>
         <details class="reveal">
-          <summary>Kalau lagi sakit atau ada izin, presensinya gimana?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Ajukan lewat menu "Pengajuan Izin" di dashboard masing-masing, lengkap dengan upload surat pendukung. Dosen atau admin yang akan memverifikasi sebelum status berubah dari Alpa.</p>
+          <summary>Bagaimana prosedur pengajuan izin atau keterangan sakit?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Mahasiswa dapat mengajukan melalui menu "Pengajuan Izin" di dashboard, disertai unggahan surat pendukung. Dosen atau admin akan memverifikasi pengajuan sebelum status kehadiran diperbarui.</p>
         </details>
         <details class="reveal">
-          <summary>Token QR-nya ganti terus, kalau telat scan gimana?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Selama sesi masih dibuka dosen, token yang tampil di layar tetap valid — meski sudah berganti beberapa kali dari awal sesi. Yang penting scan sebelum dosen menutup sesi.</p>
+          <summary>Apakah presensi masih dapat dilakukan jika token sudah berganti?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Selama sesi presensi masih dibuka oleh dosen, token yang ditampilkan di layar tetap berlaku. Mahasiswa dapat melakukan presensi kapan saja sebelum dosen menutup sesi tersebut.</p>
         </details>
         <details class="reveal">
-          <summary>Kalau nggak scan dan sesi ditutup, statusnya apa?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Mahasiswa yang belum tercatat saat dosen menutup sesi akan otomatis ditandai sebagai Alpa. Dosen masih bisa mengubah status secara manual kalau diperlukan.</p>
+          <summary>Apa yang terjadi jika tidak melakukan presensi hingga sesi ditutup?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Mahasiswa yang belum tercatat saat dosen menutup sesi akan otomatis diberi status Alpa. Dosen tetap memiliki wewenang untuk mengubah status secara manual apabila diperlukan.</p>
         </details>
         <details class="reveal">
-          <summary>Radius GPS-nya berapa meter?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Radius maksimal adalah 500 meter dari titik koordinat kampus. Jika mahasiswa berada di luar jangkauan ini, presensi akan otomatis ditolak oleh sistem.</p>
+          <summary>Berapa radius area verifikasi lokasi?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Radius verifikasi dihitung dari titik koordinat kampus sesuai pengaturan yang ditentukan administrator. Jika mahasiswa berada di luar jangkauan tersebut, presensi tidak dapat diproses.</p>
         </details>
         <details class="reveal">
-          <summary>Status presensi saya salah, bisa diubah?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Bisa! Kirim tiket komplain lewat menu "Komplain Presensi" di dashboard mahasiswa. Dosen atau admin akan meninjau dan memberikan tanggapan beserta resolusinya.</p>
+          <summary>Bagaimana jika status presensi tidak sesuai?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Mahasiswa dapat mengajukan komplain melalui menu "Komplain Presensi" di dashboard. Dosen atau admin akan meninjau pengajuan dan memberikan tanggapan beserta resolusinya.</p>
         </details>
         <details class="reveal">
-          <summary>Apa bedanya status Hadir dan Terlambat?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p>Keduanya tetap dihitung dalam persentase kehadiran untuk syarat UAS. Bedanya, Terlambat menandakan mahasiswa scan setelah batas waktu normal yang ditentukan dosen.</p>
+          <summary>Apa perbedaan antara status Hadir dan Terlambat?<span class="material-symbols-outlined">expand_more</span></summary>
+          <p>Kedua status tetap dihitung dalam persentase kehadiran untuk memenuhi syarat UAS. Status Terlambat diberikan apabila mahasiswa melakukan presensi setelah batas waktu yang ditentukan oleh dosen.</p>
         </details>
       </div>
     </div>
@@ -610,8 +612,8 @@
   <section>
     <div class="wrap">
       <div class="cta-band reveal">
-        <h2>Kelasmu Masih Presensi Pakai Kertas?</h2>
-        <p>Ajak dosen atau admin jurusanmu buat coba SIABSEN di pertemuan berikutnya.</p>
+        <h2>Siap Beralih ke Presensi Digital?</h2>
+        <p>Hubungi admin program studi untuk mulai menggunakan SIABSEN pada pertemuan berikutnya.</p>
         <div class="hero-cta">
           @auth
             <a href="{{ route('dashboard') }}" class="btn btn-primary">
@@ -631,7 +633,7 @@
 <footer>
   <div class="wrap foot-row">
     <div class="foot-brand">
-      <div class="brand-mark"><span class="material-symbols-outlined">qr_code_2</span></div>
+      <div class="brand-mark" style="overflow:hidden; border-radius:10px;"><img src="{{ asset('images/logo.jpg') }}" alt="SIABSEN Logo" style="width:100%; height:100%; object-fit:cover;" /></div>
       <div>
         <b>SIABSEN</b><br>
         <span>Sistem Informasi Absensi Mahasiswa · UNIROW Tuban</span>

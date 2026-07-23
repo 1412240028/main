@@ -6,6 +6,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'SIABSEN') }} — Auth</title>
+        <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
         <!-- Fonts & Icons -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -134,8 +136,8 @@
             <!-- Left Branding Showcase Panel (Desktop) -->
             <div class="brand-panel hidden lg:flex flex-col justify-between p-12 text-white relative z-10">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center text-[#a7fdf2]">
-                        <span class="material-symbols-outlined text-[24px]">qr_code_2</span>
+                    <div class="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-white/20 shadow-md">
+                        <img src="{{ asset('images/logo.jpg') }}" alt="SIABSEN Logo" class="w-full h-full object-cover" />
                     </div>
                     <div>
                         <span class="font-extrabold text-xl tracking-tight block leading-tight text-white">SIABSEN</span>
@@ -150,11 +152,11 @@
                     </div>
 
                     <h1 class="text-4xl font-extrabold tracking-tight leading-tight text-white">
-                        Presensi Digital Terintegrasi & Anti-Fraud.
+                        Sistem Informasi Presensi Perkuliahan Terpadu.
                     </h1>
 
                     <p class="mt-4 text-base text-slate-200/80 leading-relaxed">
-                        Kelola kehadiran kuliah tanpa selembar kertas. Dilengkapi QR Code dinamis 12-karakter, validasi lokasi GPS Haversine radius 500m, serta laporan otomatis.
+                        Kelola kehadiran perkuliahan secara akurat dan transparan. Dilengkapi pemindaian QR Code dinamis, verifikasi lokasi ruang kuliah, serta rekapitulasi data kehadiran otomatis.
                     </p>
 
                     <div class="mt-8 grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
@@ -164,7 +166,7 @@
                             </div>
                             <div>
                                 <b class="block text-sm font-bold text-white">Rotasi Token</b>
-                                <span class="text-xs text-slate-300">Cegah Titip Absen</span>
+                                <span class="text-xs text-slate-300">Kehadiran Terverifikasi</span>
                             </div>
                         </div>
 
@@ -198,8 +200,8 @@
 
                     <!-- Mobile Brand Logo -->
                     <div class="flex lg:hidden items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-[#005e57] text-[#a7fdf2] flex items-center justify-center font-bold">
-                            <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+                        <div class="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-slate-200 shadow-sm">
+                            <img src="{{ asset('images/logo.jpg') }}" alt="SIABSEN Logo" class="w-full h-full object-cover" />
                         </div>
                         <span class="font-extrabold text-sm text-slate-900 tracking-tight">SIABSEN</span>
                     </div>
