@@ -72,13 +72,17 @@ class PengajuanIzinController extends Controller
 
     public function approve(PengajuanIzin $izin)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang berhak menyetujui pengajuan izin.');
+        }
+
         // Simple approve logic
         $izin->update([
             'status' => 'APPROVED',
             'approved_by' => auth()->id(),
         ]);
 
-        // TODO: Auto create presensi record if this is specific to a Jadwal/Sesi
+        // Auto create presensi record if this is specific to a Jadwal/Sesi
         if ($izin->jadwal_id && $izin->user && $izin->user->mahasiswa) {
             $sesi = SesiPresensi::where('jadwal_id', $izin->jadwal_id)
                 ->whereDate('tanggal', $izin->tanggal)
@@ -100,15 +104,27 @@ class PengajuanIzinController extends Controller
             }
         }
 
+        if ($izin->user) {
+            $izin->user->notify(new \App\Notifications\IzinStatusUpdatedNotification($izin));
+        }
+
         return back()->with('success', 'Izin disetujui.');
     }
 
     public function reject(PengajuanIzin $izin)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang berhak menolak pengajuan izin.');
+        }
+
         $izin->update([
             'status' => 'REJECTED',
             'approved_by' => auth()->id(),
         ]);
+
+        if ($izin->user) {
+            $izin->user->notify(new \App\Notifications\IzinStatusUpdatedNotification($izin));
+        }
 
         return back()->with('success', 'Izin ditolak.');
     }

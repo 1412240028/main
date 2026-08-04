@@ -21,6 +21,7 @@ class IzinDanKomplainTest extends TestCase
     protected User $mahasiswaUser;
     protected Mahasiswa $mahasiswa;
     protected User $dosenUser;
+    protected User $adminUser;
     protected Dosen $dosen;
     protected Kelas $kelas;
     protected MataKuliah $mataKuliah;
@@ -30,6 +31,13 @@ class IzinDanKomplainTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->adminUser = User::create([
+            'name' => 'Admin Utama',
+            'email' => 'admin_test@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+        ]);
 
         $this->kelas = Kelas::create([
             'kode_kelas' => 'TI-1A',
@@ -116,7 +124,7 @@ class IzinDanKomplainTest extends TestCase
         ]);
     }
 
-    public function test_dosen_can_approve_pengajuan_izin(): void
+    public function test_admin_can_approve_pengajuan_izin(): void
     {
         $izin = PengajuanIzin::create([
             'user_id' => $this->mahasiswaUser->id,
@@ -127,7 +135,7 @@ class IzinDanKomplainTest extends TestCase
             'status' => 'PENDING',
         ]);
 
-        $response = $this->actingAs($this->dosenUser)
+        $response = $this->actingAs($this->adminUser)
             ->post(route('izin.approve', $izin));
 
         $response->assertRedirect();

@@ -73,6 +73,10 @@ class KomplainPresensiController extends Controller
 
     public function resolve(Request $request, KomplainPresensi $komplain)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang berhak menyetujui komplain presensi.');
+        }
+
         $request->validate(['tanggapan' => 'required|string']);
 
         $komplain->update([
@@ -80,17 +84,29 @@ class KomplainPresensiController extends Controller
             'tanggapan' => $request->tanggapan,
         ]);
 
+        if ($komplain->mahasiswa && $komplain->mahasiswa->user) {
+            $komplain->mahasiswa->user->notify(new \App\Notifications\KomplainStatusUpdatedNotification($komplain));
+        }
+
         return back()->with('success', 'Komplain diselesaikan.');
     }
 
     public function reject(Request $request, KomplainPresensi $komplain)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang berhak menolak komplain presensi.');
+        }
+
         $request->validate(['tanggapan' => 'required|string']);
 
         $komplain->update([
             'status' => 'REJECTED',
             'tanggapan' => $request->tanggapan,
         ]);
+
+        if ($komplain->mahasiswa && $komplain->mahasiswa->user) {
+            $komplain->mahasiswa->user->notify(new \App\Notifications\KomplainStatusUpdatedNotification($komplain));
+        }
 
         return back()->with('success', 'Komplain ditolak.');
     }
