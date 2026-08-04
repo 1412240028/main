@@ -12,11 +12,13 @@ class KomplainPresensiController extends Controller
     {
         $user = auth()->user();
         if ($user->role === 'mahasiswa') {
-            $komplain = KomplainPresensi::where('mahasiswa_id', $user->mahasiswa->id)->latest()->get();
+            $mahasiswaId = $user->mahasiswa?->id;
+            $komplain = $mahasiswaId ? KomplainPresensi::where('mahasiswa_id', $mahasiswaId)->latest()->get() : collect();
 
             return view('modules.Academic.komplain.mahasiswa_index', compact('komplain'));
         } elseif ($user->role === 'dosen') {
-            $jadwalIds = $user->dosen->jadwal()->pluck('id');
+            $dosen = $user->dosen;
+            $jadwalIds = $dosen ? $dosen->jadwal()->pluck('id') : collect();
             $sesiIds = SesiPresensi::whereIn('jadwal_id', $jadwalIds)->pluck('id');
             $komplain = KomplainPresensi::whereIn('sesi_presensi_id', $sesiIds)
                 ->with('mahasiswa', 'sesiPresensi.jadwal.mataKuliah')
@@ -34,23 +36,30 @@ class KomplainPresensiController extends Controller
     public function create()
     {
         $mahasiswa = auth()->user()->mahasiswa;
-        $sesi = SesiPresensi::with('jadwal.mataKuliah')->whereHas('jadwal', function ($q) use ($mahasiswa) {
-            $q->where('kelas_id', $mahasiswa->kelas_id);
-        })->latest('tanggal')->get();
+        $sesi = collect();
+
+        if ($mahasiswa) {
+            $sesi = SesiPresensi::with('jadwal.mataKuliah')->whereHas('jadwal', function ($q) use ($mahasiswa) {
+                $q->where('kelas_id', $mahasiswa->kelas_id);
+            })->latest('tanggal')->get();
+        }
 
         return view('modules.Academic.komplain.create', compact('sesi'));
     }
 
     public function store(Request $request)
     {
+        $mahasiswa = auth()->user()->mahasiswa;
+        abort_if(! $mahasiswa, 403, 'Akun Anda belum terhubung dengan data mahasiswa.');
+
         $request->validate([
-            'sesi_presensi_id' => 'required|exists:sesi_presensis,id',
+            'sesi_presensi_id' => 'required|exists:sesi_presensi,id',
             'alasan' => 'required|string|max:500',
             'bukti' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
         $data = $request->all();
-        $data['mahasiswa_id'] = auth()->user()->mahasiswa->id;
+        $data['mahasiswa_id'] = $mahasiswa->id;
         $data['status'] = 'PENDING';
 
         if ($request->hasFile('bukti')) {

@@ -20,7 +20,7 @@ class PengajuanIzinController extends Controller
         } elseif ($user->role === 'dosen') {
             // Dosen melihat pengajuan izin mahasiswa untuk kelasnya
             $dosen = $user->dosen;
-            $jadwalIds = Jadwal::where('dosen_id', $dosen->id)->pluck('id');
+            $jadwalIds = $dosen ? Jadwal::where('dosen_id', $dosen->id)->pluck('id') : collect();
             $izin = PengajuanIzin::whereIn('jadwal_id', $jadwalIds)
                 ->with('user.mahasiswa')
                 ->latest()
@@ -41,7 +41,7 @@ class PengajuanIzinController extends Controller
         $jadwal = collect();
         if ($user->role === 'mahasiswa') {
             $mahasiswa = $user->mahasiswa;
-            $jadwal = Jadwal::with('mataKuliah')->where('kelas_id', $mahasiswa->kelas_id)->get();
+            $jadwal = $mahasiswa ? Jadwal::with('mataKuliah')->where('kelas_id', $mahasiswa->kelas_id)->get() : collect();
         }
 
         return view('modules.Academic.izin.create', compact('jadwal'));
@@ -53,7 +53,7 @@ class PengajuanIzinController extends Controller
             'tanggal' => 'required|date',
             'jenis' => 'required|in:SAKIT,IZIN',
             'keterangan' => 'required|string|max:500',
-            'jadwal_id' => 'nullable|exists:jadwals,id',
+            'jadwal_id' => 'nullable|exists:jadwal,id',
             'file_bukti' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
