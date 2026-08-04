@@ -138,9 +138,9 @@ class PresensiController extends Controller
 
         // Optional GPS Geofencing check if coordinates provided
         if (! empty($validated['latitude']) && ! empty($validated['longitude'])) {
-            $campusLat = -6.8942;
-            $campusLng = 112.0573;
-            $maxDistanceMeters = 500;
+            $campusLat = config('siabsen.geofence.campus_lat', -6.8942);
+            $campusLng = config('siabsen.geofence.campus_lng', 112.0573);
+            $maxDistanceMeters = config('siabsen.geofence.max_radius_meters', 500);
 
             $distance = $this->calculateDistance(
                 (float) $validated['latitude'],

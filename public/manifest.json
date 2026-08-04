@@ -1,0 +1,22 @@
+{
+  "name": "SIABSEN - Presensi Mahasiswa UNIROW",
+  "short_name": "SIABSEN",
+  "description": "Sistem Informasi Presensi Mahasiswa Berbasis QR Code Dinamis & Geofencing GPS Kampus UNIROW Tuban",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/images/avatars/admin.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/images/avatars/admin.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

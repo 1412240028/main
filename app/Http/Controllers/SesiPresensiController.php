@@ -219,6 +219,7 @@ class SesiPresensiController extends Controller
 
         $newToken = Str::upper(Str::random(12));
         $sesiPresensi->update(['token' => $newToken]);
+        \Illuminate\Support\Facades\Cache::put("sesi_qr_token:{$sesiPresensi->id}", $newToken, 120);
 
         $qrCodeSvg = (string) QrCode::size(220)->generate($newToken);
 

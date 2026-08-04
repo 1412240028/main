@@ -24,6 +24,12 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Register Eloquent Observers
+        \App\Models\PengajuanIzin::observe(\App\Observers\PengajuanIzinObserver::class);
+        \App\Models\KomplainPresensi::observe(\App\Observers\KomplainPresensiObserver::class);
+        \App\Models\SesiPresensi::observe(\App\Observers\SesiPresensiObserver::class);
+        \App\Models\User::observe(\App\Observers\UserObserver::class);
+
         view()->composer('layouts.app', function ($view) {
             if (auth()->check()) {
                 $user = auth()->user();
