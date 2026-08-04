@@ -7,7 +7,7 @@
 ---
 
 ## 1. Overview
-Dokumen ini digunakan untuk memetakan halaman (pages) mana saja yang sudah mengimplementasikan **Design System** (`02-Design-System.md`) dan halaman mana saja yang masih menggunakan scaffolding bawaan dari Laravel Breeze (default Tailwind colors, `indigo`, `gray`, dsb.).
+Dokumen ini digunakan untuk memetakan halaman (pages) mana saja yang sudah mengimplementasikan **Design System** (`03-Design-System.md`) dan halaman mana saja yang masih menggunakan scaffolding bawaan dari Laravel Breeze (default Tailwind colors, `indigo`, `gray`, dsb.).
 
 ## 2. Status Implementasi
 
