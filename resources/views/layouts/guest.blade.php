@@ -6,6 +6,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'SIABSEN') }} — Auth</title>
+        <meta name="theme-color" content="#0f172a">
+        <link rel="manifest" href="{{ asset('manifest.json') }}">
         <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
@@ -18,117 +20,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        <style>
-            :root {
-                --primary: #005e57;
-                --primary-container: #157870;
-                --on-primary-container: #a7fdf2;
-                --primary-fixed-dim: #80d5cb;
-                --secondary: #815600;
-                --secondary-container: #ffb229;
-                --background: #f8f9ff;
-                --surface-container: #e6eeff;
-                --surface-container-high: #dde9ff;
-                --on-surface: #0d1c2f;
-                --on-surface-variant: #3e4947;
-                --outline-variant: #bdc9c6;
-                --hadir: #16a34a;
-            }
 
-            body {
-                font-family: 'Figtree', sans-serif;
-                background-color: var(--background);
-                color: var(--on-surface);
-            }
-            .mono { font-family: 'JetBrains Mono', monospace; }
-            .material-symbols-outlined { font-size: 20px; line-height: 1; }
-
-            .auth-grid {
-                display: grid;
-                grid-template-columns: 1fr;
-                min-height: 100vh;
-            }
-            @media (min-width: 1024px) {
-                .auth-grid {
-                    grid-template-columns: 1.1fr 0.9fr;
-                }
-            }
-
-            .brand-panel {
-                background: linear-gradient(135deg, #0d1c2f 0%, #005e57 100%);
-                position: relative;
-                overflow: hidden;
-            }
-            .brand-panel::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background:
-                    radial-gradient(circle at 20% 30%, rgba(167,253,242, 0.15), transparent 50%),
-                    radial-gradient(circle at 80% 70%, rgba(255,178,41, 0.12), transparent 45%);
-            }
-
-            .auth-card {
-                background: #ffffff;
-                border: 1px solid var(--outline-variant);
-                border-radius: 1.5rem;
-                box-shadow: 0 10px 30px -10px rgba(13,28,47,0.08);
-            }
-
-            .input-group {
-                position: relative;
-            }
-            .input-icon {
-                position: absolute;
-                left: 14px;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--on-surface-variant);
-                pointer-events: none;
-            }
-            .custom-input {
-                width: 100%;
-                padding: 12px 14px 12px 44px;
-                border-radius: 12px;
-                border: 1px solid var(--outline-variant);
-                background-color: #ffffff;
-                color: var(--on-surface);
-                font-size: 14px;
-                font-family: 'Figtree', sans-serif;
-                transition: all 0.2s ease;
-            }
-            .custom-input:focus {
-                outline: none;
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(0, 94, 87, 0.12);
-            }
-
-            .btn-submit {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                width: 100%;
-                padding: 13px 20px;
-                background-color: var(--primary);
-                color: var(--on-primary-container);
-                font-weight: 700;
-                font-size: 14px;
-                border-radius: 12px;
-                border: none;
-                cursor: pointer;
-                box-shadow: 0 4px 12px -2px rgba(0,94,87,0.25);
-                transition: all 0.2s ease;
-            }
-            .btn-submit:hover {
-                background-color: var(--primary-container);
-                transform: translateY(-1px);
-                box-shadow: 0 6px 16px -2px rgba(0,94,87,0.35);
-            }
-            .btn-submit:active {
-                transform: translateY(0);
-            }
-        </style>
     </head>
     <body class="h-full antialiased selection:bg-[#005e57] selection:text-white">
         <div class="auth-grid">
