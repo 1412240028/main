@@ -31,7 +31,10 @@ class PengumumanSeeder extends Seeder
         ];
 
         foreach ($data as $item) {
-            Pengumuman::create($item);
+            Pengumuman::firstOrCreate(
+                ['judul' => $item['judul']],
+                $item
+            );
         }
     }
 }

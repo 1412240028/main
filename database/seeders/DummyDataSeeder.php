@@ -30,8 +30,8 @@ class DummyDataSeeder extends Seeder
             return;
         }
 
-        // Create Jadwal for Dosen
-        $jadwal = Jadwal::create([
+        // Get or Create Jadwal for Dosen
+        $jadwal = Jadwal::first() ?? Jadwal::create([
             'dosen_id' => $dosen->id,
             'kelas_id' => $kelas->id,
             'mata_kuliah_id' => $mataKuliah->id,
@@ -44,65 +44,83 @@ class DummyDataSeeder extends Seeder
             'status' => true,
         ]);
 
-        // Create SesiPresensi for Jadwal
+        // Create SesiPresensi for Jadwal if not exists
         $now = Carbon::now();
-        $sesiPresensi1 = SesiPresensi::create([
-            'jadwal_id' => $jadwal->id,
-            'pertemuan_ke' => 1,
-            'tanggal' => $now->copy()->subDays(7)->toDateString(),
-            'token' => Str::random(10),
-            'opened_at' => $now->copy()->subDays(7)->setTime(8, 0),
-            'expired_at' => $now->copy()->subDays(7)->setTime(10, 0),
-            'closed_at' => $now->copy()->subDays(7)->setTime(10, 0),
-            'status' => 'CLOSED',
-        ]);
+        $sesiPresensi1 = SesiPresensi::firstOrCreate(
+            ['jadwal_id' => $jadwal->id, 'pertemuan_ke' => 1],
+            [
+                'tanggal' => $now->copy()->subDays(7)->toDateString(),
+                'token' => Str::random(10),
+                'opened_at' => $now->copy()->subDays(7)->setTime(8, 0),
+                'expired_at' => $now->copy()->subDays(7)->setTime(10, 0),
+                'closed_at' => $now->copy()->subDays(7)->setTime(10, 0),
+                'status' => 'CLOSED',
+            ]
+        );
 
-        $sesiPresensi2 = SesiPresensi::create([
-            'jadwal_id' => $jadwal->id,
-            'pertemuan_ke' => 2,
-            'tanggal' => $now->copy()->toDateString(),
-            'token' => Str::random(10),
-            'opened_at' => $now->copy()->setTime(8, 0),
-            'expired_at' => $now->copy()->setTime(10, 0),
-            'status' => 'OPEN',
-        ]);
+        $sesiPresensi2 = SesiPresensi::firstOrCreate(
+            ['jadwal_id' => $jadwal->id, 'pertemuan_ke' => 2],
+            [
+                'tanggal' => $now->copy()->toDateString(),
+                'token' => Str::random(10),
+                'opened_at' => $now->copy()->setTime(8, 0),
+                'expired_at' => $now->copy()->setTime(10, 0),
+                'status' => 'OPEN',
+            ]
+        );
 
         // Create Presensi
-        Presensi::create([
-            'sesi_presensi_id' => $sesiPresensi1->id,
-            'mahasiswa_id' => $mahasiswa->id,
-            'status' => 'HADIR',
-            'metode' => 'QR',
-            'waktu_presensi' => $now->copy()->subDays(7)->setTime(8, 15),
-        ]);
+        Presensi::firstOrCreate(
+            [
+                'sesi_presensi_id' => $sesiPresensi1->id,
+                'mahasiswa_id' => $mahasiswa->id,
+            ],
+            [
+                'status' => 'HADIR',
+                'metode' => 'QR',
+                'waktu_presensi' => $now->copy()->subDays(7)->setTime(8, 15),
+            ]
+        );
 
-        Presensi::create([
-            'sesi_presensi_id' => $sesiPresensi2->id,
-            'mahasiswa_id' => $mahasiswa->id,
-            'status' => 'ALPHA',
-            'metode' => 'MANUAL',
-            'waktu_presensi' => null,
-            'catatan' => 'Belum hadir',
-        ]);
+        Presensi::firstOrCreate(
+            [
+                'sesi_presensi_id' => $sesiPresensi2->id,
+                'mahasiswa_id' => $mahasiswa->id,
+            ],
+            [
+                'status' => 'ALPHA',
+                'metode' => 'MANUAL',
+                'waktu_presensi' => null,
+                'catatan' => 'Belum hadir',
+            ]
+        );
 
         // Create PengajuanIzin for Mahasiswa
         if ($userMahasiswa) {
-            PengajuanIzin::create([
-                'user_id' => $userMahasiswa->id,
-                'jadwal_id' => $jadwal->id,
-                'tanggal' => $now->copy()->addDays(7)->toDateString(),
-                'jenis' => 'SAKIT',
-                'keterangan' => 'Sakit demam berdarah',
-                'status' => 'PENDING',
-            ]);
+            PengajuanIzin::firstOrCreate(
+                [
+                    'user_id' => $userMahasiswa->id,
+                    'jadwal_id' => $jadwal->id,
+                    'tanggal' => $now->copy()->addDays(7)->toDateString(),
+                ],
+                [
+                    'jenis' => 'SAKIT',
+                    'keterangan' => 'Sakit demam berdarah',
+                    'status' => 'PENDING',
+                ]
+            );
         }
 
         // Create KomplainPresensi
-        KomplainPresensi::create([
-            'mahasiswa_id' => $mahasiswa->id,
-            'sesi_presensi_id' => $sesiPresensi2->id,
-            'alasan' => 'Saya sebenarnya hadir tapi telat scan QR',
-            'status' => 'PENDING',
-        ]);
+        KomplainPresensi::firstOrCreate(
+            [
+                'mahasiswa_id' => $mahasiswa->id,
+                'sesi_presensi_id' => $sesiPresensi2->id,
+            ],
+            [
+                'alasan' => 'Saya sebenarnya hadir tapi telat scan QR',
+                'status' => 'PENDING',
+            ]
+        );
     }
 }

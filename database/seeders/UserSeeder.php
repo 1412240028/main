@@ -19,63 +19,75 @@ class UserSeeder extends Seeder
         // ============================================================
 
         // Demo Admin
-        User::create([
-            'name' => 'Demo Admin',
-            'email' => 'admin@admin.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@admin.com'],
+            [
+                'name' => 'Demo Admin',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
 
         // Demo Dosen
-        $demoDosen = User::create([
-            'name' => 'Demo Dosen',
-            'email' => 'dosen@dosen.com',
-            'password' => Hash::make('password'),
-            'role' => 'dosen',
-        ]);
+        $demoDosen = User::firstOrCreate(
+            ['email' => 'dosen@dosen.com'],
+            [
+                'name' => 'Demo Dosen',
+                'password' => Hash::make('password'),
+                'role' => 'dosen',
+            ]
+        );
 
-        Dosen::create([
-            'user_id' => $demoDosen->id,
-            'nidn' => '0000000000',
-            'nama' => 'Demo Dosen',
-            'jenis_kelamin' => 'L',
-            'no_hp' => '080000000000',
-            'alamat' => 'Tuban, Jawa Timur',
-        ]);
+        Dosen::firstOrCreate(
+            ['nidn' => '0000000000'],
+            [
+                'user_id' => $demoDosen->id,
+                'nama' => 'Demo Dosen',
+                'jenis_kelamin' => 'L',
+                'no_hp' => '080000000000',
+                'alamat' => 'Tuban, Jawa Timur',
+            ]
+        );
 
         // Demo Mahasiswa
-        $demoMhs = User::create([
-            'name' => 'Demo Mahasiswa',
-            'email' => 'mhs@mhs.com',
-            'password' => Hash::make('password'),
-            'role' => 'mahasiswa',
-        ]);
+        $demoMhs = User::firstOrCreate(
+            ['email' => 'mhs@mhs.com'],
+            [
+                'name' => 'Demo Mahasiswa',
+                'password' => Hash::make('password'),
+                'role' => 'mahasiswa',
+            ]
+        );
 
         $kelasDemo = Kelas::first();
 
-        Mahasiswa::create([
-            'user_id' => $demoMhs->id,
-            'kelas_id' => $kelasDemo?->id,
-            'nim' => '0000000000',
-            'nama' => 'Demo Mahasiswa',
-            'jenis_kelamin' => 'L',
-            'tanggal_lahir' => '2004-01-01',
-            'no_hp' => '080000000001',
-            'alamat' => 'Tuban, Jawa Timur',
-            'angkatan' => 2024,
-        ]);
+        Mahasiswa::firstOrCreate(
+            ['nim' => '0000000000'],
+            [
+                'user_id' => $demoMhs->id,
+                'kelas_id' => $kelasDemo?->id,
+                'nama' => 'Demo Mahasiswa',
+                'jenis_kelamin' => 'L',
+                'tanggal_lahir' => '2004-01-01',
+                'no_hp' => '080000000001',
+                'alamat' => 'Tuban, Jawa Timur',
+                'angkatan' => 2024,
+            ]
+        );
 
         // ============================================================
         // DATA SEEDER UTAMA
         // ============================================================
 
         // === ADMIN ===
-        User::create([
-            'name' => 'Administrator UNIROW',
-            'email' => 'admin@unirow.ac.id',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@unirow.ac.id'],
+            [
+                'name' => 'Administrator UNIROW',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
 
         // === DOSEN ===
         $dosenData = [
@@ -98,70 +110,80 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($dosenData as $data) {
-            $user = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => Hash::make('password'),
-                'role' => 'dosen',
-            ]);
+            $user = User::firstOrCreate(
+                ['email' => $data['email']],
+                [
+                    'name' => $data['name'],
+                    'password' => Hash::make('password'),
+                    'role' => 'dosen',
+                ]
+            );
 
-            Dosen::create([
-                'user_id' => $user->id,
-                'nidn' => $data['nidn'],
-                'nama' => $data['name'],
-                'jenis_kelamin' => $data['jenis_kelamin'],
-                'no_hp' => $data['no_hp'],
-                'alamat' => $data['alamat'],
-            ]);
+            Dosen::firstOrCreate(
+                ['nidn' => $data['nidn']],
+                [
+                    'user_id' => $user->id,
+                    'nama' => $data['name'],
+                    'jenis_kelamin' => $data['jenis_kelamin'],
+                    'no_hp' => $data['no_hp'],
+                    'alamat' => $data['alamat'],
+                ]
+            );
         }
 
         // === MAHASISWA ===
         $kelasA = Kelas::where('nama_kelas', 'TIF24A')->first();
         $kelasB = Kelas::where('nama_kelas', 'TIF24B')->first();
 
-        $mahasiswaKelasA = [
-            ['nama' => 'Budi Santoso', 'jk' => 'L'],
-            ['nama' => 'Dewi Lestari', 'jk' => 'P'],
-            ['nama' => 'Rizky Pratama', 'jk' => 'L'],
-            ['nama' => 'Putri Wulandari', 'jk' => 'P'],
-            ['nama' => 'Fajar Setiawan', 'jk' => 'L'],
-        ];
+        if ($kelasA && $kelasB) {
+            $mahasiswaKelasA = [
+                ['nama' => 'Budi Santoso', 'jk' => 'L'],
+                ['nama' => 'Dewi Lestari', 'jk' => 'P'],
+                ['nama' => 'Rizky Pratama', 'jk' => 'L'],
+                ['nama' => 'Putri Wulandari', 'jk' => 'P'],
+                ['nama' => 'Fajar Setiawan', 'jk' => 'L'],
+            ];
 
-        $mahasiswaKelasB = [
-            ['nama' => 'Andi Saputra', 'jk' => 'L'],
-            ['nama' => 'Nur Aini', 'jk' => 'P'],
-            ['nama' => 'Bagas Wijaya', 'jk' => 'L'],
-            ['nama' => 'Sri Handayani', 'jk' => 'P'],
-            ['nama' => 'Ayu Kusuma', 'jk' => 'P'],
-        ];
+            $mahasiswaKelasB = [
+                ['nama' => 'Andi Saputra', 'jk' => 'L'],
+                ['nama' => 'Nur Aini', 'jk' => 'P'],
+                ['nama' => 'Bagas Wijaya', 'jk' => 'L'],
+                ['nama' => 'Sri Handayani', 'jk' => 'P'],
+                ['nama' => 'Ayu Kusuma', 'jk' => 'P'],
+            ];
 
-        $nim = 1;
+            $nim = 1;
 
-        foreach ([$kelasA->id => $mahasiswaKelasA, $kelasB->id => $mahasiswaKelasB] as $kelasId => $list) {
-            foreach ($list as $mhs) {
-                $emailSlug = strtolower(str_replace(' ', '.', $mhs['nama']));
-                $nimGenerated = '2024'.str_pad($nim, 4, '0', STR_PAD_LEFT);
+            foreach ([$kelasA->id => $mahasiswaKelasA, $kelasB->id => $mahasiswaKelasB] as $kelasId => $list) {
+                foreach ($list as $mhs) {
+                    $emailSlug = strtolower(str_replace(' ', '.', $mhs['nama']));
+                    $nimGenerated = '2024'.str_pad($nim, 4, '0', STR_PAD_LEFT);
 
-                $user = User::create([
-                    'name' => $mhs['nama'],
-                    'email' => $emailSlug.'@student.unirow.ac.id',
-                    'password' => Hash::make('password'),
-                    'role' => 'mahasiswa',
-                ]);
+                    $user = User::firstOrCreate(
+                        ['email' => $emailSlug.'@student.unirow.ac.id'],
+                        [
+                            'name' => $mhs['nama'],
+                            'password' => Hash::make('password'),
+                            'role' => 'mahasiswa',
+                        ]
+                    );
 
-                Mahasiswa::create([
-                    'user_id' => $user->id,
-                    'kelas_id' => $kelasId,
-                    'nim' => $nimGenerated,
-                    'nama' => $mhs['nama'],
-                    'jenis_kelamin' => $mhs['jk'],
-                    'tanggal_lahir' => '2006-0'.rand(1, 9).'-1'.rand(0, 9),
-                    'no_hp' => '0812'.rand(10000000, 99999999),
-                    'alamat' => 'Tuban, Jawa Timur',
-                    'angkatan' => 2024,
-                ]);
+                    Mahasiswa::firstOrCreate(
+                        ['nim' => $nimGenerated],
+                        [
+                            'user_id' => $user->id,
+                            'kelas_id' => $kelasId,
+                            'nama' => $mhs['nama'],
+                            'jenis_kelamin' => $mhs['jk'],
+                            'tanggal_lahir' => '2006-0'.rand(1, 9).'-1'.rand(0, 9),
+                            'no_hp' => '0812'.rand(10000000, 99999999),
+                            'alamat' => 'Tuban, Jawa Timur',
+                            'angkatan' => 2024,
+                        ]
+                    );
 
-                $nim++;
+                    $nim++;
+                }
             }
         }
     }

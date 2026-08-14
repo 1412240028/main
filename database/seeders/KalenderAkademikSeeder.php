@@ -40,7 +40,10 @@ class KalenderAkademikSeeder extends Seeder
         ];
 
         foreach ($data as $item) {
-            KalenderAkademik::create($item);
+            KalenderAkademik::firstOrCreate(
+                ['kegiatan' => $item['kegiatan']],
+                $item
+            );
         }
     }
 }

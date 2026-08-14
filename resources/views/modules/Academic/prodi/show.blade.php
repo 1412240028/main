@@ -2,31 +2,30 @@
     <div class="p-4 md:p-8 overflow-y-auto pb-24 md:pb-8">
         
         <!-- Back Button & Header -->
-        <div class="mb-8">
-            <a href="{{ route('prodi.index') }}" class="inline-flex items-center gap-2 text-primary font-label-medium hover:bg-primary-container/50 px-3 py-1.5 rounded-lg transition-colors -ml-3 mb-4 w-fit">
-                <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-                Kembali
-            </a>
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('prodi.index') }}" class="p-2 text-slate-400 hover:text-primary hover:bg-slate-100 rounded-xl transition-colors" title="Kembali">
+                    <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+                </a>
                 <div>
                     <h2 class="font-headline-xl text-headline-xl font-bold text-on-surface">Detail Program Studi</h2>
                     <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Informasi lengkap tentang program studi {{ $prodi->nama_prodi }}.</p>
                 </div>
-                @if (auth()->user()->isAdmin())
-                    <div class="flex gap-2">
-                        <a href="{{ route('prodi.edit', $prodi) }}" class="bg-warning hover:bg-warning/90 text-white font-label-medium text-label-medium px-5 py-2.5 rounded-lg flex items-center gap-2 shadow-sm transition-colors">
-                            <span class="material-symbols-outlined text-[20px]">edit</span>
-                            Edit Prodi
-                        </a>
-                    </div>
-                @endif
             </div>
+            @if (auth()->user()->isAdmin())
+                <div class="flex gap-2">
+                    <a href="{{ route('prodi.edit', $prodi) }}" class="bg-primary hover:bg-primary-container text-white font-label-medium px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-all transform hover:-translate-y-0.5 active:translate-y-0">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                        Edit Prodi
+                    </a>
+                </div>
+            @endif
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Info Card -->
             <div class="lg:col-span-1">
-                <div class="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
                     <div class="p-6 border-b border-slate-200 bg-slate-50/50 flex flex-col items-center text-center">
                         <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                             <span class="material-symbols-outlined text-primary text-[40px]">domain</span>

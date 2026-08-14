@@ -1,6 +1,6 @@
 /**
- * QR Rotation & Attendee Polling Module for SIABSEN
- * Manages automatic QR token rotation & manual token refresh in Dosen Session View
+ * QR Rotation & Attendee Realtime Polling Module for SIABSEN
+ * Manages automatic QR token rotation, manual token refresh, and realtime attendance stats sync
  */
 export function initQrRotation(sesiId) {
     if (!sesiId) return;
@@ -17,6 +17,7 @@ export function initQrRotation(sesiId) {
             const response = await fetch(`/dosen/sesi_presensi/${sesiId}/qr`);
             if (!response.ok) return;
             const data = await response.json();
+
             if (data.token) {
                 if (tokenDisplay) tokenDisplay.textContent = data.token;
                 if (projTokenDisplay) projTokenDisplay.textContent = data.token;
@@ -25,8 +26,22 @@ export function initQrRotation(sesiId) {
                 if (qrContainer) qrContainer.innerHTML = data.qrCode;
                 if (projQrContainer) projQrContainer.innerHTML = data.qrCode;
             }
+            if (data.counts) {
+                Object.keys(data.counts).forEach(status => {
+                    const el = document.getElementById(`count-stat-${status}`);
+                    if (el) el.textContent = data.counts[status];
+                    if (status === 'HADIR') {
+                        const projHadirEl = document.getElementById('proj-hadir');
+                        if (projHadirEl) projHadirEl.textContent = data.counts[status];
+                    }
+                    if (status === 'TERLAMBAT') {
+                        const projTerlambatEl = document.getElementById('proj-terlambat');
+                        if (projTerlambatEl) projTerlambatEl.textContent = data.counts[status];
+                    }
+                });
+            }
         } catch (e) {
-            console.error('Failed to fetch QR:', e);
+            console.error('Failed to fetch QR & live attendance data:', e);
         }
     }
 
@@ -59,6 +74,6 @@ export function initQrRotation(sesiId) {
         });
     }
 
-    // Auto refresh QR token every 15 seconds
-    setInterval(fetchQr, 15000);
+    // Auto realtime refresh QR token & attendance stats every 4 seconds
+    setInterval(fetchQr, 4000);
 }
